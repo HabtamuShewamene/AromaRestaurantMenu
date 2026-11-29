@@ -296,7 +296,7 @@ export default function MenuForm({
               <div className="flex flex-col gap-3">
                 {image ? (
                   <div className="relative h-32 w-full rounded-xl overflow-hidden border border-[#3A3D40]">
-                    <Image src={image} alt="Preview" fill className="object-cover" />
+                    <Image src={image} alt="Preview" fill className="object-cover" unoptimized />
                     <button
                       type="button"
                       onClick={() => setImage("")}

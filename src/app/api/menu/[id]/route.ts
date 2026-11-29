@@ -15,7 +15,32 @@ export async function PUT(request: NextRequest, context: RouteContext) {
 
     const { id } = await context.params;
     const updates = await request.json();
-    const { recipe, categoryName, ...otherUpdates } = updates;
+    
+    const { 
+      recipe, 
+      category, 
+      categoryName, 
+      categoryId: directCategoryId,
+      id: _ignoredId,
+      createdAt: _ignoredCreatedAt,
+      updatedAt: _ignoredUpdatedAt,
+      averageRating: _ignoredAvg,
+      totalReviews: _ignoredReviews,
+      ...otherUpdates 
+    } = updates;
+
+    let categoryId = directCategoryId || category;
+
+    if (categoryName && !categoryId) {
+      const { slugify } = await import("@/shared/utils/slugify");
+      const slug = slugify(String(categoryName));
+      const cat = await prisma.category.upsert({
+        where: { slug },
+        update: {},
+        create: { name: categoryName, slug },
+      });
+      categoryId = cat.id;
+    }
 
     let ingredientsUpdate = undefined;
     if (Array.isArray(recipe)) {
@@ -28,12 +53,21 @@ export async function PUT(request: NextRequest, context: RouteContext) {
       };
     }
 
+    const data: any = {
+      ...otherUpdates,
+    };
+
+    if (categoryId) {
+      data.categoryId = categoryId;
+    }
+
+    if (ingredientsUpdate) {
+      data.ingredients = ingredientsUpdate;
+    }
+
     const item = await prisma.menuItem.update({
       where: { id },
-      data: {
-        ...otherUpdates,
-        ...(ingredientsUpdate && { ingredients: ingredientsUpdate })
-      },
+      data,
       include: { category: true },
     });
 
@@ -42,8 +76,12 @@ export async function PUT(request: NextRequest, context: RouteContext) {
     }
 
     return NextResponse.json(item);
-  } catch {
-    return NextResponse.json({ message: "Failed to update menu item" }, { status: 500 });
+  } catch (error) {
+    console.error("Failed to update menu item:", error);
+    return NextResponse.json({ 
+      message: "Failed to update menu item", 
+      error: error instanceof Error ? error.message : String(error) 
+    }, { status: 500 });
   }
 }
 
