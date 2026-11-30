@@ -6,7 +6,7 @@ import { useSession } from "next-auth/react";
 import Cart from "@/features/cart/components/Cart";
 import { useCart } from "@/components/providers/CartProvider";
 import { useLanguage } from "@/components/providers/LanguageProvider";
-import { Utensils, AlertCircle } from "lucide-react";
+import { Utensils, AlertCircle, MessageSquare } from "lucide-react";
 
 export default function CartManager() {
   const router = useRouter();
@@ -23,6 +23,7 @@ export default function CartManager() {
   const [isCheckingOut, setIsCheckingOut] = useState(false);
   const [guestName, setGuestName] = useState("");
   const [guestPhone, setGuestPhone] = useState("");
+  const [orderNotes, setOrderNotes] = useState("");
 
   const increase = (id: string) => {
     const item = items.find((i) => i.id === id);
@@ -65,6 +66,7 @@ export default function CartManager() {
           customerName: guestName.trim() || session?.user?.name || (tableContext ? `Table ${tableContext.tableNumber} Guest` : "Guest Customer"),
           customerPhone: guestPhone.trim() || null,
           orderType: tableContext ? "DINE_IN" : "TAKEAWAY",
+          notes: orderNotes.trim() || null,
           items: items.map((item) => ({
             itemId: item.itemId,
             quantity: item.quantity,
@@ -143,6 +145,21 @@ export default function CartManager() {
               </div>
             </div>
           )}
+
+          {/* Special Instructions / Order Notes */}
+          <div className="p-4 rounded-3xl bg-card border border-border space-y-2">
+            <label className="text-xs font-semibold text-muted-foreground flex items-center gap-1.5">
+              <MessageSquare className="w-3.5 h-3.5 text-primary" />
+              <span>{t("menu.special_instructions") || "Special Instructions"}</span>
+            </label>
+            <textarea
+              rows={2}
+              value={orderNotes}
+              onChange={(e) => setOrderNotes(e.target.value)}
+              placeholder={t("menu.instructions_placeholder") || "e.g. Extra hot, sauce on side, allergy notes..."}
+              className="w-full rounded-2xl border border-border bg-background px-4 py-2.5 text-xs text-foreground placeholder-muted-foreground outline-none focus:border-primary resize-none"
+            />
+          </div>
 
           <div className="glass-card rounded-3xl overflow-hidden border border-border">
             <Cart

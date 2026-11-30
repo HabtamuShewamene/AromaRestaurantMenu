@@ -26,10 +26,14 @@ export async function PUT(request: NextRequest, context: RouteContext) {
       updatedAt: _ignoredUpdatedAt,
       averageRating: _ignoredAvg,
       totalReviews: _ignoredReviews,
+      ingredients: _ignoredIngredients,
+      orderItems: _ignoredOrderItems,
+      reviews: _ignoredReviewsList,
       ...otherUpdates 
     } = updates;
 
-    let categoryId = directCategoryId || category;
+    // Resolve categoryId from any possible representation
+    let categoryId = directCategoryId || (typeof category === "object" && category ? category.id : category);
 
     if (categoryName && !categoryId) {
       const { slugify } = await import("@/shared/utils/slugify");
@@ -53,12 +57,47 @@ export async function PUT(request: NextRequest, context: RouteContext) {
       };
     }
 
-    const data: any = {
+    const data: Record<string, any> = {
       ...otherUpdates,
     };
 
+    // Clean relation and non-scalar keys
+    delete data.category;
+    delete data.ingredients;
+    delete data.orderItems;
+    delete data.reviews;
+
+    // Type coercion for numeric & boolean fields
+    if (data.price !== undefined) {
+      data.price = Number(data.price);
+    }
+    if (data.viewCount !== undefined) {
+      data.viewCount = Number(data.viewCount);
+    }
+    if (data.rating !== undefined) {
+      data.rating = Number(data.rating);
+    }
+    if (data.isAvailable !== undefined) {
+      data.isAvailable = Boolean(data.isAvailable);
+    }
+    if (data.isFeatured !== undefined) {
+      data.isFeatured = Boolean(data.isFeatured);
+    }
+    if (data.vegetarian !== undefined) {
+      data.vegetarian = Boolean(data.vegetarian);
+    }
+    if (data.vegan !== undefined) {
+      data.vegan = Boolean(data.vegan);
+    }
+    if (data.spicy !== undefined) {
+      data.spicy = Boolean(data.spicy);
+    }
+    if (data.sugarFree !== undefined) {
+      data.sugarFree = Boolean(data.sugarFree);
+    }
+
     if (categoryId) {
-      data.categoryId = categoryId;
+      data.categoryId = String(categoryId);
     }
 
     if (ingredientsUpdate) {

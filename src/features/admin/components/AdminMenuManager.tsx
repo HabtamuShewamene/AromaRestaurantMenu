@@ -43,8 +43,8 @@ export default function AdminMenuManager() {
       const { menuData, categoriesData, inventoryData } = await fetchData();
       if (!isMounted) return;
       
-      setItems(menuData);
-      setCategories(categoriesData);
+      setItems(Array.isArray(menuData) ? menuData : []);
+      setCategories(Array.isArray(categoriesData) ? categoriesData : []);
       setIngredients(Array.isArray(inventoryData) ? inventoryData : []);
       setIsLoading(false);
     };
@@ -56,8 +56,8 @@ export default function AdminMenuManager() {
   const loadData = async () => {
     setIsLoading(true);
     const { menuData, categoriesData, inventoryData } = await fetchData();
-    setItems(menuData);
-    setCategories(categoriesData);
+    setItems(Array.isArray(menuData) ? menuData : []);
+    setCategories(Array.isArray(categoriesData) ? categoriesData : []);
     setIngredients(Array.isArray(inventoryData) ? inventoryData : []);
     setIsLoading(false);
   };
@@ -152,7 +152,11 @@ export default function AdminMenuManager() {
   });
 
   const filterCategories = ["All", ...categories.map((category) => category.name)];
-  const editingCategoryId = editingItem && typeof editingItem.category !== "string" ? editingItem.category?.id : "";
+  const editingCategoryId =
+    editingItem?.categoryId ||
+    (typeof editingItem?.category === "object" && editingItem?.category ? editingItem.category.id : "") ||
+    (typeof editingItem?.category === "string" ? editingItem.category : "") ||
+    "";
 
   return (
     <div className="relative min-h-screen">

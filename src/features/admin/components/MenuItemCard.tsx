@@ -40,6 +40,7 @@ export default function MenuItemCard({ item, onEdit, onDelete, onToggleAvailabil
           src={item.image || "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=800&q=80"}
           alt={item.name}
           fill
+          unoptimized
           sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 33vw"
           className={`object-cover transition-transform duration-500 group-hover:scale-105 ${
             !item.isAvailable ? "grayscale opacity-60" : ""

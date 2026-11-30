@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import OrderCard from "@/features/admin/components/OrderCard";
-import FilterBar from "@/features/menu/components/FilterBar";
+import SearchBar from "@/features/menu/components/SearchBar";
 import { OrderRecord, OrderStatus } from "@/shared/types/app";
-import { RefreshCw } from "lucide-react";
+import { RefreshCw, Volume2, VolumeX, ShoppingBag } from "lucide-react";
 
 const ORDER_FILTERS = [
   "All",
@@ -16,24 +16,62 @@ const ORDER_FILTERS = [
   "CANCELLED",
 ];
 
+function playOrderChime() {
+  try {
+    const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
+    if (!AudioContextClass) return;
+    const ctx = new AudioContextClass();
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(659.25, now); // E5
+    osc.frequency.exponentialRampToValueAtTime(880, now + 0.2); // A5
+    gain.gain.setValueAtTime(0.2, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.45);
+  } catch {
+    // audio blocked
+  }
+}
+
 export default function AdminOrdersManager() {
   const [orders, setOrders] = useState<OrderRecord[]>([]);
   const [activeFilter, setActiveFilter] = useState("All");
+  const [search, setSearch] = useState("");
   const [message, setMessage] = useState("");
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [soundEnabled, setSoundEnabled] = useState(true);
+
+  const seenOrderIds = useRef<Set<string>>(new Set());
+  const isInitialLoad = useRef(true);
 
   const fetchOrders = useCallback(async () => {
     try {
       const response = await fetch("/api/orders");
       const data = await response.json();
       if (response.ok && Array.isArray(data)) {
+        if (!isInitialLoad.current) {
+          const incomingNew = data.filter(
+            (o) => ["NEW", "PENDING", "CONFIRMED"].includes(o.status?.toUpperCase()) && !seenOrderIds.current.has(o.id)
+          );
+          if (incomingNew.length > 0 && soundEnabled) {
+            playOrderChime();
+          }
+        }
+
+        data.forEach((o) => seenOrderIds.current.add(o.id));
         setOrders(data);
+        isInitialLoad.current = false;
       }
     } catch {
-      // background failure silent
+      // background silent
     }
-  }, []);
+  }, [soundEnabled]);
 
   useEffect(() => {
     let isMounted = true;
@@ -51,7 +89,7 @@ export default function AdminOrdersManager() {
       setIsRefreshing(true);
       await fetchOrders();
       setIsRefreshing(false);
-    }, 10000); // 10s polling for orders is safe
+    }, 10000);
     return () => clearInterval(interval);
   }, [fetchOrders]);
 
@@ -72,23 +110,52 @@ export default function AdminOrdersManager() {
       setOrders((currentOrders) =>
         currentOrders.map((order) => (order.id === id ? data : order))
       );
-      setMessage(`Order #${id.slice(-6).toUpperCase()} transitioned to ${status}.`);
+      setMessage(`Order #${id.slice(0, 6).toUpperCase()} updated to ${status}.`);
       setTimeout(() => setMessage(""), 3000);
     } catch (err) {
       setMessage(err instanceof Error ? err.message : "Failed to update order");
     }
   };
 
-  const filteredOrders = activeFilter === "All"
-    ? orders
-    : orders.filter((order) => {
-        const norm = order.status.toUpperCase();
-        if (activeFilter === "NEW") return norm === "NEW" || norm === "PENDING" || norm === "CONFIRMED";
-        return norm === activeFilter;
-      });
+  const getStatusCount = (filter: string) => {
+    if (filter === "All") return orders.length;
+    return orders.filter((o) => {
+      const norm = o.status?.toUpperCase();
+      if (filter === "NEW") return norm === "NEW" || norm === "PENDING" || norm === "CONFIRMED";
+      return norm === filter;
+    }).length;
+  };
+
+  const filteredOrders = orders.filter((order) => {
+    // 1. Status Filter
+    const norm = order.status?.toUpperCase();
+    let matchesStatus = true;
+    if (activeFilter !== "All") {
+      if (activeFilter === "NEW") {
+        matchesStatus = norm === "NEW" || norm === "PENDING" || norm === "CONFIRMED";
+      } else {
+        matchesStatus = norm === activeFilter;
+      }
+    }
+
+    if (!matchesStatus) return false;
+
+    // 2. Search Filter
+    const query = search.trim().toLowerCase();
+    if (!query) return true;
+
+    const matchesId = order.id.toLowerCase().includes(query);
+    const matchesCustomer = order.customerName ? order.customerName.toLowerCase().includes(query) : false;
+    const matchesPhone = order.customerPhone ? order.customerPhone.toLowerCase().includes(query) : false;
+    const matchesTable = order.tableNumber ? String(order.tableNumber).includes(query) : false;
+    const matchesItems = order.items.some((item) => item.name.toLowerCase().includes(query));
+
+    return matchesId || matchesCustomer || matchesPhone || matchesTable || matchesItems;
+  });
 
   return (
     <div className="min-h-screen pb-12">
+      {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 md:mb-8 sticky top-0 md:relative z-20 bg-background/95 backdrop-blur-md pt-2 pb-4 border-b border-border md:border-none">
         <div>
           <div className="flex items-center gap-3">
@@ -96,13 +163,59 @@ export default function AdminOrdersManager() {
             {isRefreshing && <RefreshCw className="w-4 h-4 text-primary animate-spin" />}
           </div>
           <p className="text-sm text-muted-foreground mt-1 hidden sm:block">
-            Monitor and process incoming guest requests.
+            Monitor, filter, and process live guest dining and takeaway requests.
           </p>
         </div>
+
+        <button
+          onClick={() => setSoundEnabled(!soundEnabled)}
+          className={`flex items-center justify-center gap-2 px-4 py-2.5 rounded-full border text-xs font-bold transition-all w-full sm:w-auto ${
+            soundEnabled
+              ? "bg-primary/10 border-primary/30 text-primary hover:bg-primary/20"
+              : "bg-white/5 border-white/10 text-muted-foreground hover:bg-white/10"
+          }`}
+        >
+          {soundEnabled ? <Volume2 className="w-4 h-4 text-primary" /> : <VolumeX className="w-4 h-4" />}
+          <span>{soundEnabled ? "Sound Alerts: On" : "Sound Alerts: Off"}</span>
+        </button>
       </div>
 
-      <div className="mb-6 overflow-x-auto no-scrollbar pb-2">
-        <FilterBar categories={ORDER_FILTERS} activeCategory={activeFilter} onSelect={setActiveFilter} />
+      {/* Search and Filters */}
+      <div className="space-y-4 mb-6">
+        <SearchBar
+          value={search}
+          onChange={setSearch}
+          placeholder="Search by order #, customer name, phone, table number, or dish..."
+        />
+
+        {/* Filter Pills with Counts */}
+        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+          {ORDER_FILTERS.map((filter) => {
+            const count = getStatusCount(filter);
+            const isActive = activeFilter === filter;
+
+            return (
+              <button
+                key={filter}
+                onClick={() => setActiveFilter(filter)}
+                className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all border ${
+                  isActive
+                    ? "bg-primary text-primary-foreground border-primary shadow-sm"
+                    : "bg-[#242424] text-[#A7ABB0] border-[#3A3D40] hover:text-[#F7F7F2] hover:border-primary/30"
+                }`}
+              >
+                <span>{filter}</span>
+                <span
+                  className={`px-1.5 py-0.5 rounded-full text-[10px] font-black ${
+                    isActive ? "bg-black/20 text-white" : "bg-white/10 text-[#A7ABB0]"
+                  }`}
+                >
+                  {count}
+                </span>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {message && (
@@ -113,19 +226,23 @@ export default function AdminOrdersManager() {
 
       {isLoading ? (
         <div className="grid gap-4 sm:gap-5 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-          {[1,2,3].map(i => <div key={i} className="h-64 rounded-3xl bg-[#242424] animate-pulse" />)}
+          {[1, 2, 3, 4, 5].map((i) => (
+            <div key={i} className="h-64 rounded-3xl bg-[#242424] animate-pulse" />
+          ))}
         </div>
       ) : filteredOrders.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-20 px-4 text-center rounded-3xl border border-dashed border-[#3A3D40] bg-[#242424]/50">
-          <div className="w-16 h-16 rounded-full bg-[#3A3D40] flex items-center justify-center mb-4 text-2xl">📝</div>
+          <div className="w-16 h-16 rounded-full bg-[#3A3D40] flex items-center justify-center mb-4 text-2xl">
+            📝
+          </div>
           <h3 className="text-xl font-bold text-[#F7F7F2]">No orders found</h3>
           <p className="text-[#A7ABB0] text-sm max-w-md mt-2">
-            No orders match the current filter criteria.
+            {search ? "No orders match your search query." : "No orders match the current filter criteria."}
           </p>
         </div>
       ) : (
         <div className="grid gap-4 sm:gap-5 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-          {filteredOrders.map(order => (
+          {filteredOrders.map((order) => (
             <OrderCard key={order.id} order={order} onUpdateStatus={updateStatus} />
           ))}
         </div>

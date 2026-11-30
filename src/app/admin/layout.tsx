@@ -18,6 +18,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { useState } from "react";
+import { signOut } from "next-auth/react";
 
 export default function AdminLayout({
   children,
@@ -117,7 +118,10 @@ export default function AdminLayout({
         </div>
 
         <div className="p-6 border-t border-border space-y-2">
-          <button className="w-full flex items-center gap-2.5 rounded-xl px-3.5 py-2 text-xs font-semibold text-red-500 hover:bg-red-500/10 transition-all">
+          <button 
+            onClick={() => signOut({ callbackUrl: "/login" })}
+            className="w-full flex items-center gap-2.5 rounded-xl px-3.5 py-2 text-xs font-semibold text-red-500 hover:bg-red-500/10 transition-all cursor-pointer"
+          >
             <LogOut className="h-4 w-4" />
             <span>Logout</span>
           </button>
@@ -225,7 +229,10 @@ export default function AdminLayout({
 
           {/* Logout */}
           <div className="px-5 pb-2">
-            <button className="w-full flex items-center gap-4 px-4 py-4 rounded-2xl bg-red-500/10 border border-red-500/20 text-red-500 font-semibold">
+            <button 
+              onClick={() => signOut({ callbackUrl: "/login" })}
+              className="w-full flex items-center gap-4 px-4 py-4 rounded-2xl bg-red-500/10 border border-red-500/20 text-red-500 font-semibold cursor-pointer"
+            >
               <div className="w-10 h-10 rounded-xl bg-red-500/10 flex items-center justify-center">
                 <LogOut className="h-5 w-5" />
               </div>

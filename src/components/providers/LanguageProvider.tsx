@@ -5,7 +5,6 @@ import en from "../../../messages/en.json";
 import am from "../../../messages/am.json";
 
 type Locale = "en" | "am";
-type Translations = typeof en;
 
 interface LanguageContextType {
   locale: Locale;
@@ -20,37 +19,48 @@ const dictionaries = {
   am,
 };
 
+function resolveKey(dict: any, key: string): string {
+  const keys = key.split(".");
+  let value = dict;
+  for (const k of keys) {
+    if (value === undefined || value === null) return key;
+    value = value[k];
+  }
+  return typeof value === "string" ? value : key;
+}
+
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const [locale, setLocaleState] = useState<Locale>("en");
-  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    setMounted(true);
-    const savedLocale = localStorage.getItem("aroma-locale") as Locale;
-    if (savedLocale === "en" || savedLocale === "am") {
-      setLocaleState(savedLocale);
+    try {
+      const savedLocale = localStorage.getItem("aroma-locale") as Locale;
+      if (savedLocale === "en" || savedLocale === "am") {
+        setLocaleState(savedLocale);
+      }
+    } catch {
+      // localStorage unavailable in certain browser privacy modes
     }
   }, []);
 
   const setLocale = (newLocale: Locale) => {
     setLocaleState(newLocale);
-    localStorage.setItem("aroma-locale", newLocale);
+    try {
+      localStorage.setItem("aroma-locale", newLocale);
+    } catch {
+      // ignore
+    }
   };
 
   const t = (key: string): string => {
-    const dict = dictionaries[locale] as any;
-    const keys = key.split(".");
-    let value = dict;
-    for (const k of keys) {
-      if (value === undefined) return key;
-      value = value[k];
+    const dict = dictionaries[locale] || dictionaries.en;
+    const res = resolveKey(dict, key);
+    if (res === key && locale !== "en") {
+      // Fallback to English if translation key missing in Amharic
+      return resolveKey(dictionaries.en, key);
     }
-    return value || key;
+    return res;
   };
-
-  if (!mounted) {
-    return <>{children}</>;
-  }
 
   return (
     <LanguageContext.Provider value={{ locale, setLocale, t }}>
@@ -65,7 +75,7 @@ export function useLanguage() {
     return {
       locale: "en" as Locale,
       setLocale: () => {},
-      t: (key: string) => key,
+      t: (key: string) => resolveKey(en, key),
     };
   }
   return context;

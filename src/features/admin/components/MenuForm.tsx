@@ -35,13 +35,20 @@ export default function MenuForm({
   onSubmit,
   onCancel,
 }: MenuFormProps) {
+  const resolvedCategoryId =
+    initialCategoryId ||
+    initialValues?.categoryId ||
+    (typeof initialValues?.category === "object" && initialValues?.category ? initialValues?.category.id : "") ||
+    (typeof initialValues?.category === "string" ? initialValues?.category : "") ||
+    "";
+
   const [name, setName] = useState(initialValues?.name ?? "");
   const [nameAm, setNameAm] = useState(initialValues?.nameAm ?? "");
   const [price, setPrice] = useState(initialValues?.price?.toString() ?? "");
   const [description, setDescription] = useState(initialValues?.description ?? "");
   const [descriptionAm, setDescriptionAm] = useState(initialValues?.descriptionAm ?? "");
   const [image, setImage] = useState(initialValues?.image ?? "");
-  const [category, setCategory] = useState(initialCategoryId);
+  const [category, setCategory] = useState(resolvedCategoryId);
   const [categoryName, setCategoryName] = useState("");
   const [isAvailable, setIsAvailable] = useState(initialValues?.isAvailable ?? true);
   
@@ -116,13 +123,19 @@ export default function MenuForm({
       if (Number(price) < 0) throw new Error("Price cannot be negative.");
       if (!category && !categoryName) throw new Error("Category is required.");
 
+      let finalImage = image.trim();
+      const unsplashMatch = finalImage.match(/^https?:\/\/(?:www\.)?unsplash\.com\/photos\/(?:[\w-]+-)?([a-zA-Z0-9_-]+)/i);
+      if (unsplashMatch && unsplashMatch[1]) {
+        finalImage = `https://images.unsplash.com/photo-${unsplashMatch[1]}?auto=format&fit=crop&w=800&q=80`;
+      }
+
       await onSubmit({
         name: name.trim(),
         nameAm: nameAm.trim() || undefined,
         price: Number(price),
         description: description.trim(),
         descriptionAm: descriptionAm.trim() || undefined,
-        image,
+        image: finalImage,
         category: category || undefined,
         categoryName: category ? undefined : categoryName.trim() || undefined,
         isAvailable,

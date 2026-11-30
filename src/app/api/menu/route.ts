@@ -43,11 +43,16 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json();
-    if (!body.name || !body.description || !body.image || typeof body.price !== "number") {
-      return NextResponse.json({ message: "Missing required menu item fields" }, { status: 400 });
+    const price = Number(body.price);
+
+    if (!body.name || isNaN(price) || price < 0) {
+      return NextResponse.json({ message: "Valid item name and non-negative price are required" }, { status: 400 });
     }
 
-    let categoryId = body.category;
+    let categoryId = body.categoryId || body.category;
+    if (typeof categoryId === "object" && categoryId) {
+      categoryId = categoryId.id;
+    }
 
     if (body.categoryName && !categoryId) {
       const slug = slugify(String(body.categoryName));
@@ -60,7 +65,13 @@ export async function POST(request: NextRequest) {
     }
 
     if (!categoryId) {
-      return NextResponse.json({ message: "Category is required" }, { status: 400 });
+      // Default to first category if available
+      const firstCat = await prisma.category.findFirst({ select: { id: true } });
+      if (firstCat) {
+        categoryId = firstCat.id;
+      } else {
+        return NextResponse.json({ message: "Category is required" }, { status: 400 });
+      }
     }
 
     // Process recipe
@@ -73,13 +84,14 @@ export async function POST(request: NextRequest) {
 
     const item = await prisma.menuItem.create({
       data: {
-        name: body.name,
-        nameAm: body.nameAm,
-        price: body.price,
-        description: body.description,
-        descriptionAm: body.descriptionAm,
-        categoryId,
-        image: body.image,
+        name: body.name.trim(),
+        nameAm: body.nameAm ? body.nameAm.trim() : null,
+        price,
+        description: body.description ? body.description.trim() : "",
+        descriptionAm: body.descriptionAm ? body.descriptionAm.trim() : null,
+        categoryId: String(categoryId),
+        image: body.image ? body.image.trim() : "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=800&q=80",
+        videoUrl: body.videoUrl ? body.videoUrl.trim() : null,
         isAvailable: body.isAvailable ?? true,
         isFeatured: body.isFeatured ?? false,
         vegetarian: body.vegetarian ?? false,
@@ -97,7 +109,11 @@ export async function POST(request: NextRequest) {
     });
 
     return NextResponse.json(item, { status: 201 });
-  } catch {
-    return NextResponse.json({ message: "Failed to create menu item" }, { status: 500 });
+  } catch (error) {
+    console.error("Failed to create menu item:", error);
+    return NextResponse.json({ 
+      message: "Failed to create menu item", 
+      error: error instanceof Error ? error.message : String(error) 
+    }, { status: 500 });
   }
 }
