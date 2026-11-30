@@ -198,16 +198,16 @@ export default function AdminOrdersManager() {
               <button
                 key={filter}
                 onClick={() => setActiveFilter(filter)}
-                className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all border ${
+                className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all border cursor-pointer ${
                   isActive
                     ? "bg-primary text-primary-foreground border-primary shadow-sm"
-                    : "bg-[#242424] text-[#A7ABB0] border-[#3A3D40] hover:text-[#F7F7F2] hover:border-primary/30"
+                    : "bg-card text-muted-foreground border-border hover:text-foreground hover:border-primary/30"
                 }`}
               >
                 <span>{filter}</span>
                 <span
                   className={`px-1.5 py-0.5 rounded-full text-[10px] font-black ${
-                    isActive ? "bg-black/20 text-white" : "bg-white/10 text-[#A7ABB0]"
+                    isActive ? "bg-black/20 text-white" : "bg-secondary text-muted-foreground"
                   }`}
                 >
                   {count}
@@ -227,16 +227,16 @@ export default function AdminOrdersManager() {
       {isLoading ? (
         <div className="grid gap-4 sm:gap-5 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
           {[1, 2, 3, 4, 5].map((i) => (
-            <div key={i} className="h-64 rounded-3xl bg-[#242424] animate-pulse" />
+            <div key={i} className="h-64 rounded-3xl bg-card border border-border animate-pulse" />
           ))}
         </div>
       ) : filteredOrders.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-20 px-4 text-center rounded-3xl border border-dashed border-[#3A3D40] bg-[#242424]/50">
-          <div className="w-16 h-16 rounded-full bg-[#3A3D40] flex items-center justify-center mb-4 text-2xl">
+        <div className="flex flex-col items-center justify-center py-20 px-4 text-center rounded-3xl border border-dashed border-border bg-card/50">
+          <div className="w-16 h-16 rounded-full bg-secondary flex items-center justify-center mb-4 text-2xl">
             📝
           </div>
-          <h3 className="text-xl font-bold text-[#F7F7F2]">No orders found</h3>
-          <p className="text-[#A7ABB0] text-sm max-w-md mt-2">
+          <h3 className="text-xl font-bold text-foreground">No orders found</h3>
+          <p className="text-muted-foreground text-sm max-w-md mt-2">
             {search ? "No orders match your search query." : "No orders match the current filter criteria."}
           </p>
         </div>

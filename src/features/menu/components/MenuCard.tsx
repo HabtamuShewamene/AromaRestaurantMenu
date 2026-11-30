@@ -75,15 +75,7 @@ export default function MenuCard({ item, onViewDetails, index = 0 }: MenuCardPro
       onClick={() => onViewDetails?.(item)}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
-      className={`group relative cursor-pointer overflow-hidden rounded-2xl sm:rounded-[1.75rem] flex flex-col h-full ${locale === "am" ? "font-amharic" : ""}`}
-      style={{
-        background: "rgba(16,16,16,0.9)",
-        backdropFilter: "blur(20px)",
-        WebkitBackdropFilter: "blur(20px)",
-        border: "1px solid rgba(255,255,255,0.06)",
-        boxShadow: "0 4px 20px rgba(0,0,0,0.4)",
-        transition: "box-shadow 0.4s ease, border-color 0.4s ease",
-      }}
+      className={`group relative cursor-pointer overflow-hidden rounded-2xl sm:rounded-[1.75rem] flex flex-col h-full bg-card border border-border shadow-xs hover:border-primary/40 hover:shadow-lg transition-all duration-300 ${locale === "am" ? "font-amharic" : ""}`}
     >
       <div className="relative h-32 sm:h-44 md:h-48 overflow-hidden rounded-t-2xl sm:rounded-t-[1.75rem]">
         <Image
@@ -174,18 +166,17 @@ export default function MenuCard({ item, onViewDetails, index = 0 }: MenuCardPro
         )}
 
         <div
-          className="absolute top-2 right-2 sm:top-3 sm:right-3 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full text-xs sm:text-sm font-bold text-brand-300 font-playfair shadow-md z-20"
-          style={{ background: "rgba(8,8,8,0.85)", backdropFilter: "blur(12px)", border: "1px solid rgba(182,141,64,0.35)" }}
+          className="absolute top-2 right-2 sm:top-3 sm:right-3 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full text-xs sm:text-sm font-bold text-primary font-mono shadow-md z-20 bg-card/90 backdrop-blur-md border border-border"
         >
           {item.price.toFixed(0)} {locale === "am" ? "ብር" : "Birr"}
         </div>
 
         <div className="absolute top-2 left-2 sm:top-3 sm:left-3 flex items-center gap-1 flex-wrap max-w-[65%] z-20">
-          <span className={`px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold uppercase tracking-wider ${item.isAvailable ? "bg-green-500/20 text-green-400 border border-green-500/30" : "bg-red-500/20 text-red-400 border border-red-500/30"}`}>
+          <span className={`px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold uppercase tracking-wider ${item.isAvailable ? "bg-green-500/20 text-green-600 dark:text-green-400 border border-green-500/30" : "bg-red-500/20 text-red-600 dark:text-red-400 border border-red-500/30"}`}>
             {item.isAvailable ? t("menu.available") : t("menu.sold_out")}
           </span>
           {item.isFeatured && (
-            <span className="hidden xs:inline-block px-1.5 py-0.5 rounded-full text-[8px] font-bold uppercase tracking-wider bg-primary/20 text-brand-300 border border-primary/40">
+            <span className="hidden xs:inline-block px-1.5 py-0.5 rounded-full text-[8px] font-bold uppercase tracking-wider bg-primary/20 text-primary border border-primary/30">
               {t("menu.chef_pick")}
             </span>
           )}
@@ -193,11 +184,10 @@ export default function MenuCard({ item, onViewDetails, index = 0 }: MenuCardPro
 
         {reviewCount > 0 && (
           <div
-            className="absolute bottom-2 left-2 flex items-center gap-1 px-2 py-0.5 rounded-full z-20"
-            style={{ background: "rgba(8,8,8,0.8)", backdropFilter: "blur(10px)", border: "1px solid rgba(255,255,255,0.1)" }}
+            className="absolute bottom-2 left-2 flex items-center gap-1 px-2 py-0.5 rounded-full z-20 bg-card/90 backdrop-blur-md border border-border shadow-xs"
           >
-            <Star className="w-2.5 h-2.5 fill-brand-400 text-primary" />
-            <span className="text-[10px] font-bold text-primary">{rating.toFixed(1)}</span>
+            <Star className="w-2.5 h-2.5 fill-amber-400 text-amber-500" />
+            <span className="text-[10px] font-bold text-foreground">{rating.toFixed(1)}</span>
             <span className="text-[9px] text-muted-foreground">({reviewCount})</span>
           </div>
         )}

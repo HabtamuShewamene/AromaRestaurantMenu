@@ -86,14 +86,14 @@ export default function SettingsClient({ user }: { user: any }) {
       </div>
 
       {/* Profile Card */}
-      <div className="bg-[#242424] rounded-3xl p-6 border border-[#3A3D40]">
+      <div className="bg-card rounded-3xl p-6 border border-border shadow-xs">
         <div className="flex items-center gap-4">
           <div className="w-16 h-16 rounded-full bg-primary/10 border-2 border-primary/20 flex items-center justify-center shrink-0">
             <UserIcon className="w-8 h-8 text-primary" />
           </div>
           <div>
-            <h2 className="text-xl font-bold text-[#F7F7F2]">{user?.name || "Aroma Administrator"}</h2>
-            <p className="text-sm text-[#A7ABB0] font-mono">{user?.email || "admin@aroma.com"}</p>
+            <h2 className="text-xl font-bold text-foreground">{user?.name || "Aroma Administrator"}</h2>
+            <p className="text-sm text-muted-foreground font-mono">{user?.email || "admin@aroma.com"}</p>
             <div className="flex items-center gap-1.5 mt-1.5">
               <Shield className="w-3.5 h-3.5 text-primary" />
               <span className="text-[10px] font-bold uppercase tracking-widest text-primary">
@@ -105,12 +105,12 @@ export default function SettingsClient({ user }: { user: any }) {
       </div>
 
       {/* Restaurant Profile Form */}
-      <div className="bg-[#242424] rounded-3xl p-6 border border-[#3A3D40] space-y-5">
-        <div className="flex items-center gap-2.5 pb-4 border-b border-[#3A3D40]">
+      <div className="bg-card rounded-3xl p-6 border border-border space-y-5 shadow-xs">
+        <div className="flex items-center gap-2.5 pb-4 border-b border-border">
           <Building className="w-5 h-5 text-primary" />
           <div>
-            <h3 className="text-base font-bold text-[#F7F7F2]">Restaurant Information</h3>
-            <p className="text-xs text-[#A7ABB0]">Displayed on customer storefront, menus, and receipts.</p>
+            <h3 className="text-base font-bold text-foreground">Restaurant Information</h3>
+            <p className="text-xs text-muted-foreground">Displayed on customer storefront, menus, and receipts.</p>
           </div>
         </div>
 
@@ -122,22 +122,22 @@ export default function SettingsClient({ user }: { user: any }) {
         )}
 
         {saveError && (
-          <div className="p-3.5 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-xs font-bold">
+          <div className="p-3.5 rounded-xl bg-destructive/10 border border-destructive/30 text-destructive text-xs font-bold">
             {saveError}
           </div>
         )}
 
         {isLoadingProfile ? (
           <div className="space-y-4 animate-pulse">
-            <div className="h-10 bg-white/5 rounded-xl" />
-            <div className="h-10 bg-white/5 rounded-xl" />
-            <div className="h-20 bg-white/5 rounded-xl" />
+            <div className="h-10 bg-secondary rounded-xl" />
+            <div className="h-10 bg-secondary rounded-xl" />
+            <div className="h-20 bg-secondary rounded-xl" />
           </div>
         ) : (
           <form onSubmit={handleSaveProfile} className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-[#A7ABB0] flex items-center gap-1.5">
+                <label className="text-xs font-semibold text-muted-foreground flex items-center gap-1.5">
                   <Building className="w-3.5 h-3.5 text-primary" /> Restaurant Name *
                 </label>
                 <input
@@ -145,12 +145,12 @@ export default function SettingsClient({ user }: { user: any }) {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   required
-                  className="w-full rounded-xl border border-[#3A3D40] bg-[#111111] px-4 py-2.5 text-sm text-[#F7F7F2] outline-none focus:border-primary"
+                  className="w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm text-foreground outline-none focus:border-primary"
                 />
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-[#A7ABB0] flex items-center gap-1.5">
+                <label className="text-xs font-semibold text-muted-foreground flex items-center gap-1.5">
                   <Phone className="w-3.5 h-3.5 text-primary" /> Contact Phone
                 </label>
                 <input
@@ -158,14 +158,14 @@ export default function SettingsClient({ user }: { user: any }) {
                   placeholder="+251 959 104 671"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  className="w-full rounded-xl border border-[#3A3D40] bg-[#111111] px-4 py-2.5 text-sm text-[#F7F7F2] outline-none focus:border-primary font-mono text-xs"
+                  className="w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm text-foreground outline-none focus:border-primary font-mono text-xs"
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-[#A7ABB0] flex items-center gap-1.5">
+                <label className="text-xs font-semibold text-muted-foreground flex items-center gap-1.5">
                   <Mail className="w-3.5 h-3.5 text-primary" /> Email Address
                 </label>
                 <input
@@ -173,12 +173,12 @@ export default function SettingsClient({ user }: { user: any }) {
                   placeholder="contact@aromarestaurant.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full rounded-xl border border-[#3A3D40] bg-[#111111] px-4 py-2.5 text-sm text-[#F7F7F2] outline-none focus:border-primary"
+                  className="w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm text-foreground outline-none focus:border-primary"
                 />
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-[#A7ABB0] flex items-center gap-1.5">
+                <label className="text-xs font-semibold text-muted-foreground flex items-center gap-1.5">
                   <MapPin className="w-3.5 h-3.5 text-primary" /> Physical Address
                 </label>
                 <input
@@ -186,14 +186,14 @@ export default function SettingsClient({ user }: { user: any }) {
                   placeholder="Bole, Addis Ababa, Ethiopia"
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
-                  className="w-full rounded-xl border border-[#3A3D40] bg-[#111111] px-4 py-2.5 text-sm text-[#F7F7F2] outline-none focus:border-primary"
+                  className="w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm text-foreground outline-none focus:border-primary"
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-[#A7ABB0] flex items-center gap-1.5">
+                <label className="text-xs font-semibold text-muted-foreground flex items-center gap-1.5">
                   <Clock className="w-3.5 h-3.5 text-primary" /> Opening Time
                 </label>
                 <input
@@ -201,12 +201,12 @@ export default function SettingsClient({ user }: { user: any }) {
                   placeholder="08:00 AM"
                   value={openingTime}
                   onChange={(e) => setOpeningTime(e.target.value)}
-                  className="w-full rounded-xl border border-[#3A3D40] bg-[#111111] px-4 py-2.5 text-sm text-[#F7F7F2] outline-none focus:border-primary"
+                  className="w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm text-foreground outline-none focus:border-primary"
                 />
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-[#A7ABB0] flex items-center gap-1.5">
+                <label className="text-xs font-semibold text-muted-foreground flex items-center gap-1.5">
                   <Clock className="w-3.5 h-3.5 text-primary" /> Closing Time
                 </label>
                 <input
@@ -214,26 +214,26 @@ export default function SettingsClient({ user }: { user: any }) {
                   placeholder="11:00 PM"
                   value={closingTime}
                   onChange={(e) => setClosingTime(e.target.value)}
-                  className="w-full rounded-xl border border-[#3A3D40] bg-[#111111] px-4 py-2.5 text-sm text-[#F7F7F2] outline-none focus:border-primary"
+                  className="w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm text-foreground outline-none focus:border-primary"
                 />
               </div>
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-[#A7ABB0]">Storefront Description</label>
+              <label className="text-xs font-semibold text-muted-foreground">Storefront Description</label>
               <textarea
                 rows={3}
                 placeholder="Brief introduction for visitors..."
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                className="w-full rounded-xl border border-[#3A3D40] bg-[#111111] px-4 py-2.5 text-sm text-[#F7F7F2] outline-none focus:border-primary resize-none"
+                className="w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm text-foreground outline-none focus:border-primary resize-none"
               />
             </div>
 
             <button
               type="submit"
               disabled={isSavingProfile}
-              className="py-3 px-6 rounded-xl bg-primary text-primary-foreground font-black text-xs uppercase tracking-wider hover:bg-[#7bc235] transition-colors flex items-center gap-2 disabled:opacity-50"
+              className="py-3 px-6 rounded-xl bg-primary text-primary-foreground font-black text-xs uppercase tracking-wider hover:bg-primary/90 transition-colors flex items-center gap-2 disabled:opacity-50 cursor-pointer shadow-md"
             >
               <Save className="w-4 h-4" />
               <span>{isSavingProfile ? "Saving Profile..." : "Save Restaurant Profile"}</span>
@@ -243,27 +243,27 @@ export default function SettingsClient({ user }: { user: any }) {
       </div>
 
       {/* Preferences */}
-      <div className="bg-[#242424] rounded-3xl p-6 border border-[#3A3D40]">
-        <h3 className="text-sm font-bold text-[#F7F7F2] uppercase tracking-wider mb-6">Preferences</h3>
+      <div className="bg-card rounded-3xl p-6 border border-border shadow-xs">
+        <h3 className="text-sm font-bold text-foreground uppercase tracking-wider mb-6">Preferences</h3>
 
-        <div className="flex items-center justify-between py-4 border-b border-[#3A3D40] last:border-0">
+        <div className="flex items-center justify-between py-4 border-b border-border last:border-0">
           <div>
-            <p className="font-bold text-[#F7F7F2]">Appearance</p>
-            <p className="text-xs text-[#A7ABB0] mt-0.5">Toggle between light and dark mode</p>
+            <p className="font-bold text-foreground">Appearance</p>
+            <p className="text-xs text-muted-foreground mt-0.5">Toggle between light and dark mode</p>
           </div>
           <ThemeToggle />
         </div>
 
-        <div className="flex items-center justify-between py-4 border-b border-[#3A3D40] last:border-0">
+        <div className="flex items-center justify-between py-4 border-b border-border last:border-0">
           <div>
-            <p className="font-bold text-[#F7F7F2]">Restaurant Storefront</p>
-            <p className="text-xs text-[#A7ABB0] mt-0.5">View the customer-facing menu and ordering app</p>
+            <p className="font-bold text-foreground">Restaurant Storefront</p>
+            <p className="text-xs text-muted-foreground mt-0.5">View the customer-facing menu and ordering app</p>
           </div>
           <a
             href="/"
             target="_blank"
             rel="noopener noreferrer"
-            className="p-2.5 rounded-xl bg-white/5 text-[#A7ABB0] hover:text-[#F7F7F2] hover:bg-white/10 transition-colors flex items-center gap-1.5 text-xs font-semibold"
+            className="p-2.5 rounded-xl bg-secondary text-muted-foreground hover:text-foreground hover:bg-secondary/70 transition-colors flex items-center gap-1.5 text-xs font-semibold"
           >
             <Store className="w-4 h-4" /> Open Storefront
           </a>
@@ -271,13 +271,13 @@ export default function SettingsClient({ user }: { user: any }) {
       </div>
 
       {/* Account Actions */}
-      <div className="bg-[#242424] rounded-3xl p-6 border border-[#D95C5C]/30">
-        <h3 className="text-sm font-bold text-[#D95C5C] uppercase tracking-wider mb-4">Account Actions</h3>
-        <p className="text-xs text-[#A7ABB0] mb-5">Sign out of the administrative session on this device.</p>
+      <div className="bg-card rounded-3xl p-6 border border-destructive/30 shadow-xs">
+        <h3 className="text-sm font-bold text-destructive uppercase tracking-wider mb-4">Account Actions</h3>
+        <p className="text-xs text-muted-foreground mb-5">Sign out of the administrative session on this device.</p>
 
         <button
           onClick={() => signOut({ callbackUrl: "/login" })}
-          className="w-full py-3.5 rounded-xl bg-[#D95C5C]/10 text-[#D95C5C] border border-[#D95C5C]/20 font-black tracking-widest uppercase hover:bg-[#D95C5C] hover:text-white transition-colors flex justify-center items-center gap-2"
+          className="w-full py-3.5 rounded-xl bg-destructive/10 text-destructive border border-destructive/20 font-black tracking-widest uppercase hover:bg-destructive hover:text-destructive-foreground transition-colors flex justify-center items-center gap-2 cursor-pointer"
         >
           <LogOut className="w-5 h-5" /> Sign Out
         </button>

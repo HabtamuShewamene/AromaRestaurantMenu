@@ -74,13 +74,13 @@ export default function HeroSection({ mode = "compact" }: HeroSectionProps) {
       </div>
 
       {/* Layered gradient overlays for text readability */}
-      <div className="absolute inset-0 bg-gradient-to-b from-black/85 via-black/50 to-[#171918]" />
+      <div className="absolute inset-0 bg-gradient-to-b from-black/85 via-black/50 to-background" />
       
       {/* Radial gradient for focus */}
       <div
         className="absolute inset-0"
         style={{
-          background: "radial-gradient(circle at center, transparent 20%, rgba(8,8,8,0.85) 100%)",
+          background: "radial-gradient(circle at center, transparent 20%, rgba(8,8,8,0.7) 100%)",
         }}
       />
 
@@ -122,7 +122,7 @@ export default function HeroSection({ mode = "compact" }: HeroSectionProps) {
       </div>
 
       {/* Bottom fade blend */}
-      <div className="absolute bottom-0 left-0 right-0 h-20 bg-gradient-to-t from-[#171918] to-transparent pointer-events-none" />
+      <div className="absolute bottom-0 left-0 right-0 h-20 bg-gradient-to-t from-background to-transparent pointer-events-none" />
     </section>
   );
 }

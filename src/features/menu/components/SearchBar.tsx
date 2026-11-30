@@ -71,20 +71,13 @@ export default function SearchBar({
       className="relative w-full z-50"
     >
       <div
-        className="flex items-center gap-3 rounded-2xl px-4 py-3 sm:px-5 sm:py-4 transition-all duration-300"
-        style={{
-          background: "rgba(18, 18, 18, 0.95)",
-          backdropFilter: "blur(24px) saturate(1.8)",
-          WebkitBackdropFilter: "blur(24px) saturate(1.8)",
-          border: isFocused ? "1px solid rgba(182,141,64,0.4)" : "1px solid rgba(255,255,255,0.08)",
-          boxShadow: isFocused 
-            ? "0 8px 32px rgba(0,0,0,0.5), 0 0 0 1px rgba(182,141,64,0.1), inset 0 1px 0 rgba(255,255,255,0.04)"
-            : "0 8px 32px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.04), inset 0 1px 0 rgba(255,255,255,0.04)",
-        }}
+        className={`flex items-center gap-3 rounded-2xl px-4 py-3 sm:px-5 sm:py-4 transition-all duration-300 bg-card border shadow-xs backdrop-blur-xl ${
+          isFocused ? "border-primary ring-2 ring-primary/20 shadow-md" : "border-border hover:border-primary/40"
+        }`}
       >
         {/* Search icon */}
         <div className="flex-shrink-0">
-          <Search className={`w-5 h-5 transition-colors ${isFocused ? 'text-primary' : 'text-primary/70'}`} strokeWidth={1.5} />
+          <Search className={`w-5 h-5 transition-colors ${isFocused ? 'text-primary' : 'text-muted-foreground'}`} strokeWidth={1.5} />
         </div>
 
         {/* Input */}
@@ -99,7 +92,7 @@ export default function SearchBar({
             }
           }}
           placeholder={resolvedPlaceholder}
-          className="flex-1 bg-transparent text-foreground placeholder-zinc-600 text-sm font-medium outline-none"
+          className="flex-1 bg-transparent text-foreground placeholder:text-muted-foreground text-sm font-medium outline-none"
         />
 
         {/* Clear icon */}
@@ -108,19 +101,19 @@ export default function SearchBar({
             initial={{ opacity: 0, scale: 0.8 }}
             animate={{ opacity: 1, scale: 1 }}
             onClick={() => onChange("")}
-            className="flex-shrink-0 flex items-center justify-center w-6 h-6 rounded-full bg-zinc-800 text-muted-foreground hover:text-foreground transition-colors"
+            className="flex-shrink-0 flex items-center justify-center w-6 h-6 rounded-full bg-secondary text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
           >
             <X className="w-3.5 h-3.5" />
           </motion.button>
         )}
 
         {/* Divider */}
-        <div className="w-px h-5 bg-foreground/10 flex-shrink-0 mx-1" />
+        <div className="w-px h-5 bg-border flex-shrink-0 mx-1" />
 
         {/* Filter button */}
         <button 
           onClick={onFilterToggle}
-          className="flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-xl bg-primary/10 border border-primary/20 hover:bg-primary/20 transition-all"
+          className="flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-xl bg-primary/10 border border-primary/20 hover:bg-primary/20 transition-all cursor-pointer"
         >
           <SlidersHorizontal className="w-3.5 h-3.5 text-primary" />
         </button>
@@ -134,11 +127,7 @@ export default function SearchBar({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 10, scale: 0.98 }}
             transition={{ duration: 0.2 }}
-            className="absolute top-full left-0 right-0 mt-2 p-4 rounded-2xl border border-border shadow-2xl overflow-hidden"
-            style={{
-              background: "rgba(18, 18, 18, 0.98)",
-              backdropFilter: "blur(20px)",
-            }}
+            className="absolute top-full left-0 right-0 mt-2 p-4 rounded-2xl border border-border bg-card/95 backdrop-blur-2xl shadow-2xl overflow-hidden z-50"
           >
             {recentSearches.length > 0 && (
               <div className="mb-4">
@@ -146,7 +135,7 @@ export default function SearchBar({
                   <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
                     <History className="w-3.5 h-3.5" /> {t("menu.recent")}
                   </h4>
-                  <button onClick={clearRecent} className="text-[10px] text-zinc-600 hover:text-muted-foreground uppercase">{t("menu.clear")}</button>
+                  <button onClick={clearRecent} className="text-[10px] text-muted-foreground/70 hover:text-foreground uppercase cursor-pointer">{t("menu.clear")}</button>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {recentSearches.map((term, i) => (
@@ -156,7 +145,7 @@ export default function SearchBar({
                         e.preventDefault(); // Prevents input onBlur
                         handleSearch(term);
                       }}
-                      className="px-3 py-1.5 rounded-lg bg-card border border-border text-sm text-muted-foreground hover:bg-zinc-800 hover:text-foreground transition-colors"
+                      className="px-3 py-1.5 rounded-lg bg-secondary border border-border text-sm text-muted-foreground hover:bg-secondary/70 hover:text-foreground transition-colors cursor-pointer"
                     >
                       {term}
                     </button>
@@ -167,7 +156,7 @@ export default function SearchBar({
 
             {popularSearches.length > 0 && (
               <div>
-                <h4 className="text-xs font-semibold text-primary/80 uppercase tracking-wider flex items-center gap-1.5 mb-2">
+                <h4 className="text-xs font-semibold text-primary uppercase tracking-wider flex items-center gap-1.5 mb-2">
                   <TrendingUp className="w-3.5 h-3.5" /> {t("menu.popular")}
                 </h4>
                 <div className="flex flex-wrap gap-2">
@@ -178,7 +167,7 @@ export default function SearchBar({
                         e.preventDefault(); // Prevents input onBlur
                         handleSearch(term);
                       }}
-                      className="px-3 py-1.5 rounded-lg bg-primary/5 border border-primary/10 text-sm text-brand-200 hover:bg-primary/10 transition-colors"
+                      className="px-3 py-1.5 rounded-lg bg-primary/10 border border-primary/20 text-sm text-primary hover:bg-primary/20 transition-colors cursor-pointer"
                     >
                       {term}
                     </button>

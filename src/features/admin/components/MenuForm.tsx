@@ -165,14 +165,14 @@ export default function MenuForm({
   };
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col h-full bg-[#111111] md:bg-[#242424] md:rounded-3xl md:border md:border-[#3A3D40] overflow-hidden">
+    <form onSubmit={handleSubmit} className="flex flex-col h-full bg-card md:rounded-3xl md:border md:border-border overflow-hidden shadow-2xl">
       {/* ── Form Header ── */}
-      <div className="flex items-center justify-between p-4 md:p-6 border-b border-[#3A3D40] bg-[#111111] md:bg-[#242424] sticky top-0 z-10">
+      <div className="flex items-center justify-between p-4 md:p-6 border-b border-border bg-card sticky top-0 z-10">
         <div>
-          <h2 className="text-xl md:text-2xl font-bold text-[#F7F7F2]">
+          <h2 className="text-xl md:text-2xl font-bold text-foreground">
             {initialValues?.id ? "Edit Menu Item" : "Create Menu Item"}
           </h2>
-          <p className="text-xs md:text-sm text-[#A7ABB0] mt-1">
+          <p className="text-xs md:text-sm text-muted-foreground mt-1">
             {initialValues?.id ? "Update the details of this item." : "Add a new dish to your menu."}
           </p>
         </div>
@@ -180,7 +180,7 @@ export default function MenuForm({
           <button
             type="button"
             onClick={onCancel}
-            className="p-2 rounded-full bg-white/5 text-[#A7ABB0] hover:text-[#F7F7F2] hover:bg-white/10 transition-colors"
+            className="p-2 rounded-full bg-secondary text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -192,12 +192,12 @@ export default function MenuForm({
         
         {/* Messages */}
         {error && (
-          <div className="p-4 rounded-xl bg-[#D95C5C]/10 border border-[#D95C5C]/30 text-[#D95C5C] text-sm font-medium">
+          <div className="p-4 rounded-xl bg-destructive/10 border border-destructive/30 text-destructive text-sm font-medium">
             {error}
           </div>
         )}
         {success && (
-          <div className="p-4 rounded-xl bg-[#8BD43F]/10 border border-[#8BD43F]/30 text-[#8BD43F] text-sm font-medium flex items-center gap-2">
+          <div className="p-4 rounded-xl bg-primary/10 border border-primary/30 text-primary text-sm font-medium flex items-center gap-2">
             <CheckCircle2 className="w-5 h-5" />
             Item successfully saved!
           </div>
@@ -205,34 +205,34 @@ export default function MenuForm({
 
         {/* ── Core Details ── */}
         <div className="space-y-5">
-          <h3 className="text-sm font-bold text-[#F7F7F2] uppercase tracking-wider border-b border-[#3A3D40] pb-2">
+          <h3 className="text-sm font-bold text-foreground uppercase tracking-wider border-b border-border pb-2">
             Core Details
           </h3>
           
           <div className="grid gap-5 md:grid-cols-2">
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-[#A7ABB0]">Item Name (English) *</label>
+              <label className="text-xs font-semibold text-muted-foreground">Item Name (English) *</label>
               <input
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="e.g. Avocado Toast"
-                className="w-full rounded-xl border border-[#3A3D40] bg-[#111111] px-4 py-3 text-sm text-[#F7F7F2] outline-none transition-all focus:border-primary focus:ring-1 focus:ring-primary/50"
+                className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground outline-none transition-all focus:border-primary focus:ring-1 focus:ring-primary/50"
                 required
               />
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-[#A7ABB0]">Item Name (Amharic)</label>
+              <label className="text-xs font-semibold text-muted-foreground">Item Name (Amharic)</label>
               <input
                 value={nameAm}
                 onChange={(e) => setNameAm(e.target.value)}
                 placeholder="e.g. አቮካዶ ቶስት"
-                className="w-full rounded-xl border border-[#3A3D40] bg-[#111111] px-4 py-3 text-sm text-[#F7F7F2] outline-none transition-all focus:border-primary focus:ring-1 focus:ring-primary/50 font-amharic"
+                className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground outline-none transition-all focus:border-primary focus:ring-1 focus:ring-primary/50 font-amharic"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-[#A7ABB0]">Price (ETB) *</label>
+              <label className="text-xs font-semibold text-muted-foreground">Price (ETB) *</label>
               <input
                 type="number"
                 step="0.01"
@@ -240,18 +240,18 @@ export default function MenuForm({
                 value={price}
                 onChange={(e) => setPrice(e.target.value)}
                 placeholder="0.00"
-                className="w-full rounded-xl border border-[#3A3D40] bg-[#111111] px-4 py-3 text-sm text-[#F7F7F2] outline-none transition-all focus:border-primary focus:ring-1 focus:ring-primary/50"
+                className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground outline-none transition-all focus:border-primary focus:ring-1 focus:ring-primary/50"
                 required
               />
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-[#A7ABB0]">Category *</label>
+              <label className="text-xs font-semibold text-muted-foreground">Category *</label>
               <div className="flex gap-2">
                 <select
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
-                  className="flex-1 rounded-xl border border-[#3A3D40] bg-[#111111] px-4 py-3 text-sm text-[#F7F7F2] outline-none transition-all focus:border-primary focus:ring-1 focus:ring-primary/50 appearance-none"
+                  className="flex-1 rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground outline-none transition-all focus:border-primary focus:ring-1 focus:ring-primary/50"
                 >
                   <option value="">Select or create new...</option>
                   {categories.map((c) => (
@@ -263,35 +263,35 @@ export default function MenuForm({
 
             {category === "" && (
               <div className="space-y-1.5 md:col-span-2">
-                <label className="text-xs font-semibold text-[#A7ABB0]">New Category Name</label>
+                <label className="text-xs font-semibold text-muted-foreground">New Category Name</label>
                 <input
                   value={categoryName}
                   onChange={(e) => setCategoryName(e.target.value)}
                   placeholder="e.g. Breakfast"
-                  className="w-full rounded-xl border border-[#3A3D40] bg-[#111111] px-4 py-3 text-sm text-[#F7F7F2] outline-none transition-all focus:border-primary focus:ring-1 focus:ring-primary/50"
+                  className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground outline-none transition-all focus:border-primary focus:ring-1 focus:ring-primary/50"
                 />
               </div>
             )}
 
             <div className="space-y-1.5 md:col-span-2">
-              <label className="text-xs font-semibold text-[#A7ABB0]">Description (English)</label>
+              <label className="text-xs font-semibold text-muted-foreground">Description (English)</label>
               <textarea
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="Describe the dish in English..."
                 rows={2}
-                className="w-full rounded-xl border border-[#3A3D40] bg-[#111111] px-4 py-3 text-sm text-[#F7F7F2] outline-none transition-all focus:border-primary focus:ring-1 focus:ring-primary/50 resize-none"
+                className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground outline-none transition-all focus:border-primary focus:ring-1 focus:ring-primary/50 resize-none"
               />
             </div>
 
             <div className="space-y-1.5 md:col-span-2">
-              <label className="text-xs font-semibold text-[#A7ABB0]">Description (Amharic)</label>
+              <label className="text-xs font-semibold text-muted-foreground">Description (Amharic)</label>
               <textarea
                 value={descriptionAm}
                 onChange={(e) => setDescriptionAm(e.target.value)}
                 placeholder="ስለ ምግቡ በአማርኛ ይግለጹ..."
                 rows={2}
-                className="w-full rounded-xl border border-[#3A3D40] bg-[#111111] px-4 py-3 text-sm text-[#F7F7F2] outline-none transition-all focus:border-primary focus:ring-1 focus:ring-primary/50 resize-none font-amharic"
+                className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground outline-none transition-all focus:border-primary focus:ring-1 focus:ring-primary/50 resize-none font-amharic"
               />
             </div>
           </div>
@@ -299,27 +299,27 @@ export default function MenuForm({
 
         {/* ── Image & Status ── */}
         <div className="space-y-5">
-          <h3 className="text-sm font-bold text-[#F7F7F2] uppercase tracking-wider border-b border-[#3A3D40] pb-2">
+          <h3 className="text-sm font-bold text-foreground uppercase tracking-wider border-b border-border pb-2">
             Presentation & Status
           </h3>
           
           <div className="grid gap-6 md:grid-cols-2">
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-[#A7ABB0]">Item Image</label>
+              <label className="text-xs font-semibold text-muted-foreground">Item Image</label>
               <div className="flex flex-col gap-3">
                 {image ? (
-                  <div className="relative h-32 w-full rounded-xl overflow-hidden border border-[#3A3D40]">
+                  <div className="relative h-32 w-full rounded-xl overflow-hidden border border-border">
                     <Image src={image} alt="Preview" fill className="object-cover" unoptimized />
                     <button
                       type="button"
                       onClick={() => setImage("")}
-                      className="absolute top-2 right-2 p-1.5 rounded-full bg-black/60 text-white hover:bg-red-500/80 transition-colors"
+                      className="absolute top-2 right-2 p-1.5 rounded-full bg-black/60 text-white hover:bg-destructive transition-colors cursor-pointer"
                     >
                       <X className="w-4 h-4" />
                     </button>
                   </div>
                 ) : (
-                  <label className="flex flex-col items-center justify-center h-32 w-full rounded-xl border-2 border-dashed border-[#3A3D40] bg-white/5 hover:bg-white/10 transition-colors cursor-pointer text-[#A7ABB0] hover:text-[#F7F7F2] hover:border-primary/50 group">
+                  <label className="flex flex-col items-center justify-center h-32 w-full rounded-xl border-2 border-dashed border-border bg-secondary hover:bg-secondary/70 transition-colors cursor-pointer text-muted-foreground hover:text-foreground hover:border-primary/50 group">
                     {isUploading ? (
                       <span className="text-sm font-medium animate-pulse">Uploading...</span>
                     ) : (
@@ -335,29 +335,29 @@ export default function MenuForm({
                   value={image}
                   onChange={(e) => setImage(e.target.value)}
                   placeholder="Or paste an image URL"
-                  className="w-full rounded-xl border border-[#3A3D40] bg-[#111111] px-4 py-2.5 text-xs text-[#F7F7F2] outline-none focus:border-primary"
+                  className="w-full rounded-xl border border-border bg-background px-4 py-2.5 text-xs text-foreground outline-none focus:border-primary"
                 />
               </div>
             </div>
 
             <div className="space-y-4">
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-[#A7ABB0]">Visibility</label>
+                <label className="text-xs font-semibold text-muted-foreground">Visibility</label>
                 <button
                   type="button"
                   onClick={() => setIsAvailable(!isAvailable)}
-                  className={`w-full flex items-center justify-between px-4 py-3.5 rounded-xl border transition-all ${
+                  className={`w-full flex items-center justify-between px-4 py-3.5 rounded-xl border transition-all cursor-pointer ${
                     isAvailable
-                      ? "bg-[#8BD43F]/10 border-[#8BD43F]/30 text-[#8BD43F]"
-                      : "bg-[#D95C5C]/10 border-[#D95C5C]/30 text-[#D95C5C]"
+                      ? "bg-primary/10 border-primary/30 text-primary"
+                      : "bg-destructive/10 border-destructive/30 text-destructive"
                   }`}
                 >
                   <span className="font-bold text-sm">
                     {isAvailable ? "Available on Menu" : "Hidden from Menu"}
                   </span>
-                  <div className={`w-3 h-3 rounded-full ${isAvailable ? "bg-[#8BD43F]" : "bg-[#D95C5C]"}`} />
+                  <div className={`w-3 h-3 rounded-full ${isAvailable ? "bg-primary" : "bg-destructive"}`} />
                 </button>
-                <p className="text-[10px] text-[#A7ABB0] mt-1">
+                <p className="text-[10px] text-muted-foreground mt-1">
                   Hidden items will not appear on the customer storefront.
                 </p>
               </div>
@@ -368,7 +368,7 @@ export default function MenuForm({
         {/* ── Recipe (Optional) ── */}
         {ingredients.length > 0 && (
           <div className="space-y-4">
-            <h3 className="text-sm font-bold text-[#F7F7F2] uppercase tracking-wider border-b border-[#3A3D40] pb-2">
+            <h3 className="text-sm font-bold text-foreground uppercase tracking-wider border-b border-border pb-2">
               Inventory Recipe (Optional)
             </h3>
             
@@ -376,7 +376,7 @@ export default function MenuForm({
               <select
                 value={selectedIng}
                 onChange={(e) => setSelectedIng(e.target.value)}
-                className="flex-1 rounded-xl border border-[#3A3D40] bg-[#111111] px-4 py-2.5 text-sm text-[#F7F7F2] outline-none focus:border-primary appearance-none"
+                className="flex-1 rounded-xl border border-border bg-background px-4 py-2.5 text-sm text-foreground outline-none focus:border-primary"
               >
                 <option value="">Select ingredient...</option>
                 {ingredients.map((i) => (
@@ -390,12 +390,12 @@ export default function MenuForm({
                 value={ingQty}
                 onChange={(e) => setIngQty(e.target.value)}
                 placeholder="Quantity"
-                className="w-full sm:w-28 rounded-xl border border-[#3A3D40] bg-[#111111] px-4 py-2.5 text-sm text-[#F7F7F2] outline-none focus:border-primary"
+                className="w-full sm:w-28 rounded-xl border border-border bg-background px-4 py-2.5 text-sm text-foreground outline-none focus:border-primary"
               />
               <button
                 type="button"
                 onClick={handleAddIngredient}
-                className="rounded-xl bg-white/10 px-4 py-2.5 text-sm font-bold text-white hover:bg-white/20 transition-colors flex items-center justify-center gap-1 shrink-0"
+                className="rounded-xl bg-secondary px-4 py-2.5 text-sm font-bold text-foreground hover:bg-secondary/70 transition-colors flex items-center justify-center gap-1 shrink-0 cursor-pointer"
               >
                 <Plus className="w-4 h-4" /> Add
               </button>
@@ -406,17 +406,17 @@ export default function MenuForm({
                 {recipe.map((r, idx) => {
                   const ingDef = ingredients.find((i) => i.id === r.ingredientId);
                   return (
-                    <div key={idx} className="flex items-center justify-between rounded-xl border border-[#3A3D40] bg-white/5 p-3">
+                    <div key={idx} className="flex items-center justify-between rounded-xl border border-border bg-secondary/50 p-3">
                       <div className="text-sm">
-                        <span className="font-bold text-[#F7F7F2]">{ingDef?.name || "Unknown"}</span>
-                        <span className="text-[#A7ABB0] ml-2">
+                        <span className="font-bold text-foreground">{ingDef?.name || "Unknown"}</span>
+                        <span className="text-muted-foreground ml-2">
                           {r.quantity} {ingDef?.unit}
                         </span>
                       </div>
                       <button
                         type="button"
                         onClick={() => handleRemoveIngredient(r.ingredientId)}
-                        className="p-1.5 rounded-lg text-[#D95C5C] hover:bg-[#D95C5C]/10 transition-colors"
+                        className="p-1.5 rounded-lg text-destructive hover:bg-destructive/10 transition-colors cursor-pointer"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -430,13 +430,13 @@ export default function MenuForm({
       </div>
 
       {/* ── Form Footer Actions ── */}
-      <div className="p-4 md:p-6 border-t border-[#3A3D40] bg-[#111111] md:bg-[#242424] flex gap-3 sticky bottom-0">
+      <div className="p-4 md:p-6 border-t border-border bg-card flex gap-3 sticky bottom-0">
         {onCancel && (
           <button
             type="button"
             onClick={onCancel}
             disabled={isSaving}
-            className="flex-1 py-3.5 rounded-xl border border-[#3A3D40] text-[#A7ABB0] font-bold hover:text-[#F7F7F2] hover:bg-white/5 transition-colors"
+            className="flex-1 py-3.5 rounded-xl border border-border text-muted-foreground font-bold hover:text-foreground hover:bg-secondary transition-colors cursor-pointer"
           >
             Cancel
           </button>
@@ -444,7 +444,7 @@ export default function MenuForm({
         <button
           type="submit"
           disabled={isSaving}
-          className="flex-[2] py-3.5 rounded-xl bg-primary text-primary-foreground font-black tracking-wide uppercase hover:bg-[#7bc235] transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-[0_4px_14px_rgba(139,212,63,0.3)]"
+          className="flex-[2] py-3.5 rounded-xl bg-primary text-primary-foreground font-black tracking-wide uppercase hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-[0_4px_14px_rgba(78,155,38,0.3)] cursor-pointer"
         >
           {isSaving ? "Saving..." : submitLabel}
         </button>

@@ -117,7 +117,11 @@ export default function AdminLayout({
           </nav>
         </div>
 
-        <div className="p-6 border-t border-border space-y-2">
+        <div className="p-6 border-t border-border space-y-3">
+          <div className="flex items-center justify-between px-1">
+            <span className="text-xs text-muted-foreground font-medium">Appearance</span>
+            <ThemeToggle />
+          </div>
           <button 
             onClick={() => signOut({ callbackUrl: "/login" })}
             className="w-full flex items-center gap-2.5 rounded-xl px-3.5 py-2 text-xs font-semibold text-red-500 hover:bg-red-500/10 transition-all cursor-pointer"

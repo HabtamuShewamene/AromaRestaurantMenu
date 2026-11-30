@@ -18,19 +18,19 @@ const STATUS_LIST: OrderStatus[] = [
 export default function OrderCard({ order, onUpdateStatus }: OrderCardProps) {
   const normStatus = order.status.toUpperCase() as OrderStatus;
 
-  let statusColor = "bg-white/5 text-muted-foreground border-[#3A3D40]";
+  let statusColor = "bg-secondary text-muted-foreground border-border";
   if (["NEW", "PENDING", "CONFIRMED"].includes(normStatus)) {
-    statusColor = "bg-amber-500/10 text-amber-500 border-amber-500/30";
+    statusColor = "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30";
   } else if (normStatus === "PREPARING") {
-    statusColor = "bg-blue-500/10 text-blue-500 border-blue-500/30";
+    statusColor = "bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/30";
   } else if (normStatus === "READY") {
-    statusColor = "bg-[#8BD43F]/10 text-[#8BD43F] border-[#8BD43F]/30";
+    statusColor = "bg-primary/10 text-primary border-primary/30";
   } else if (normStatus === "SERVED") {
-    statusColor = "bg-purple-500/10 text-purple-400 border-purple-500/30";
+    statusColor = "bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/30";
   } else if (normStatus === "COMPLETED") {
-    statusColor = "bg-emerald-500/10 text-emerald-400 border-emerald-500/30";
+    statusColor = "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30";
   } else if (normStatus === "CANCELLED") {
-    statusColor = "bg-[#D95C5C]/10 text-[#D95C5C] border-[#D95C5C]/30";
+    statusColor = "bg-destructive/10 text-destructive border-destructive/30";
   }
 
   const timeStr = new Date(order.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
@@ -59,28 +59,28 @@ export default function OrderCard({ order, onUpdateStatus }: OrderCardProps) {
   }
 
   return (
-    <article className="bg-[#242424] rounded-3xl p-4 sm:p-6 flex flex-col justify-between border border-[#3A3D40] transition-colors hover:border-primary/40">
+    <article className="bg-card rounded-3xl p-4 sm:p-6 flex flex-col justify-between border border-border transition-all hover:border-primary/40 hover:shadow-md">
       <div>
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2 sm:gap-4 mb-3">
           <div>
             <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 mb-1.5">
-              <span className="text-xs sm:text-sm font-black text-[#F7F7F2] font-mono tracking-wider">
+              <span className="text-xs sm:text-sm font-black text-foreground font-mono tracking-wider">
                 #{order.id.slice(0, 6).toUpperCase()}
               </span>
               {order.tableNumber ? (
-                <span className="inline-flex items-center gap-1 sm:gap-1.5 px-2 py-0.5 rounded-md bg-white/5 border border-[#3A3D40] text-[#A7ABB0] text-[9px] sm:text-[10px] font-bold uppercase tracking-wider">
+                <span className="inline-flex items-center gap-1 sm:gap-1.5 px-2 py-0.5 rounded-md bg-secondary border border-border text-muted-foreground text-[9px] sm:text-[10px] font-bold uppercase tracking-wider">
                   <Utensils className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-primary" /> T{order.tableNumber}
                 </span>
               ) : (
-                <span className="px-2 py-0.5 rounded-md bg-white/5 border border-[#3A3D40] text-primary text-[9px] sm:text-[10px] font-bold uppercase tracking-wider">
+                <span className="px-2 py-0.5 rounded-md bg-primary/10 border border-primary/20 text-primary text-[9px] sm:text-[10px] font-bold uppercase tracking-wider">
                   Takeaway
                 </span>
               )}
             </div>
 
             {order.customerName && (
-              <h3 className="text-xs sm:text-sm font-bold text-[#F7F7F2] line-clamp-1">{order.customerName}</h3>
+              <h3 className="text-xs sm:text-sm font-bold text-foreground line-clamp-1">{order.customerName}</h3>
             )}
 
             {order.customerPhone && (
@@ -92,7 +92,7 @@ export default function OrderCard({ order, onUpdateStatus }: OrderCardProps) {
               </a>
             )}
 
-            <div className="flex items-center gap-1.5 text-[10px] sm:text-xs text-[#A7ABB0] mt-1">
+            <div className="flex items-center gap-1.5 text-[10px] sm:text-xs text-muted-foreground mt-1">
               <Clock className="w-3 h-3 sm:w-3.5 sm:h-3.5" /> {timeStr}
             </div>
           </div>
@@ -104,11 +104,11 @@ export default function OrderCard({ order, onUpdateStatus }: OrderCardProps) {
 
         {/* Overall Order Notes (Instructions) */}
         {order.notes && (
-          <div className="mb-3 p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs text-amber-300">
+          <div className="mb-3 p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs text-amber-700 dark:text-amber-300">
             <div className="flex items-start gap-1.5">
-              <MessageSquare className="w-3.5 h-3.5 mt-0.5 shrink-0 text-amber-400" />
+              <MessageSquare className="w-3.5 h-3.5 mt-0.5 shrink-0 text-amber-600 dark:text-amber-400" />
               <div>
-                <span className="font-bold text-[10px] uppercase tracking-wider text-amber-400 block mb-0.5">Order Note</span>
+                <span className="font-bold text-[10px] uppercase tracking-wider text-amber-600 dark:text-amber-400 block mb-0.5">Order Note</span>
                 <span className="italic leading-snug">"{order.notes}"</span>
               </div>
             </div>
@@ -116,24 +116,24 @@ export default function OrderCard({ order, onUpdateStatus }: OrderCardProps) {
         )}
 
         {/* Order Items */}
-        <div className="space-y-2 py-3 border-t border-b border-[#3A3D40] mb-3">
+        <div className="space-y-2 py-3 border-t border-b border-border mb-3">
           {order.items.map((item, idx) => (
             <div key={idx} className="space-y-1">
               <div className="flex justify-between items-start gap-2">
-                <span className="text-xs sm:text-sm text-[#F7F7F2] leading-tight">
+                <span className="text-xs sm:text-sm text-foreground leading-tight">
                   <strong className="text-primary mr-1.5 bg-primary/10 px-1.5 py-0.5 rounded text-xs">
                     {item.quantity}x
                   </strong>
                   {item.name}
                 </span>
-                <span className="font-mono text-xs font-bold text-[#A7ABB0] whitespace-nowrap mt-0.5">
+                <span className="font-mono text-xs font-bold text-muted-foreground whitespace-nowrap mt-0.5">
                   {(item.price * item.quantity).toFixed(2)} ETB
                 </span>
               </div>
 
               {item.notes && (
-                <div className="ml-6 mt-1 flex items-start gap-1 text-[11px] text-amber-400/90 bg-amber-500/5 px-2 py-1 rounded border border-amber-500/10">
-                  <MessageSquare className="w-3 h-3 mt-0.5 shrink-0 text-amber-400" />
+                <div className="ml-6 mt-1 flex items-start gap-1 text-[11px] text-amber-700 dark:text-amber-300/90 bg-amber-500/5 px-2 py-1 rounded border border-amber-500/10">
+                  <MessageSquare className="w-3 h-3 mt-0.5 shrink-0 text-amber-600 dark:text-amber-400" />
                   <span className="italic">"{item.notes}"</span>
                 </div>
               )}
@@ -145,7 +145,7 @@ export default function OrderCard({ order, onUpdateStatus }: OrderCardProps) {
       {/* Footer / Actions */}
       <div className="space-y-3 pt-1">
         <div className="flex items-center justify-between">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-[#A7ABB0]">Total Amount</span>
+          <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Total Amount</span>
           <span className="font-mono font-black text-primary text-base sm:text-xl">
             {order.totalAmount.toFixed(2)} ETB
           </span>
@@ -156,7 +156,7 @@ export default function OrderCard({ order, onUpdateStatus }: OrderCardProps) {
             {nextStatus && (
               <button
                 onClick={() => onUpdateStatus(order.id, nextStatus!)}
-                className="w-full py-2.5 rounded-xl bg-primary text-primary-foreground font-black text-xs tracking-wider uppercase hover:bg-[#7bc235] transition-colors flex items-center justify-center gap-1.5 shadow-sm active:scale-98"
+                className="w-full py-2.5 rounded-xl bg-primary text-primary-foreground font-black text-xs tracking-wider uppercase hover:bg-primary/90 transition-colors flex items-center justify-center gap-1.5 shadow-sm active:scale-98 cursor-pointer"
               >
                 {(() => {
                   const NextIcon = nextActionIcon;
@@ -167,11 +167,11 @@ export default function OrderCard({ order, onUpdateStatus }: OrderCardProps) {
             )}
 
             <div className="flex items-center gap-2">
-              <span className="text-[10px] text-zinc-500 uppercase tracking-wider shrink-0">Status:</span>
+              <span className="text-[10px] text-muted-foreground uppercase tracking-wider shrink-0">Status:</span>
               <select
                 value={normStatus}
                 onChange={(event) => onUpdateStatus(order.id, event.target.value as OrderStatus)}
-                className="flex-1 rounded-xl border border-[#3A3D40] bg-[#111111] px-2.5 py-1.5 text-xs font-bold text-[#F7F7F2] outline-none transition-all hover:border-primary focus:border-primary"
+                className="flex-1 rounded-xl border border-border bg-background px-2.5 py-1.5 text-xs font-bold text-foreground outline-none transition-all hover:border-primary focus:border-primary cursor-pointer"
               >
                 {STATUS_LIST.map((status) => (
                   <option key={status} value={status}>

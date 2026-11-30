@@ -86,7 +86,7 @@ export default function MenuItemDetail({ item, onClose }: MenuItemDetailProps) {
             sizes="(max-width: 768px) 100vw, 800px"
             className="object-cover"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#292C2B] via-[#292C2B]/20 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-card via-card/20 to-transparent" />
           
           <button
             onClick={onClose}
@@ -168,7 +168,7 @@ export default function MenuItemDetail({ item, onClose }: MenuItemDetailProps) {
             <button
               type="button"
               onClick={() => setQuantity(Math.max(1, quantity - 1))}
-              className="w-12 h-12 sm:w-10 sm:h-10 rounded-xl bg-card flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-zinc-800 transition-colors active:bg-zinc-700"
+              className="w-12 h-12 sm:w-10 sm:h-10 rounded-xl bg-card flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors cursor-pointer"
               aria-label="Decrease quantity"
             >
               <Minus className="w-5 h-5 sm:w-4 sm:h-4" />
@@ -177,7 +177,7 @@ export default function MenuItemDetail({ item, onClose }: MenuItemDetailProps) {
             <button
               type="button"
               onClick={() => setQuantity(quantity + 1)}
-              className="w-12 h-12 sm:w-10 sm:h-10 rounded-xl bg-card flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-zinc-800 transition-colors active:bg-zinc-700"
+              className="w-12 h-12 sm:w-10 sm:h-10 rounded-xl bg-card flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors cursor-pointer"
               aria-label="Increase quantity"
             >
               <Plus className="w-5 h-5 sm:w-4 sm:h-4" />
@@ -189,12 +189,12 @@ export default function MenuItemDetail({ item, onClose }: MenuItemDetailProps) {
             type="button"
             disabled={!canAddToCart}
             onClick={handleAddToCart}
-            className={`w-full sm:flex-1 sm:min-w-[240px] flex items-center justify-center gap-2 py-4 sm:py-3.5 px-6 rounded-2xl font-bold text-base sm:text-sm transition-all shadow-lg ${
+            className={`w-full sm:flex-1 sm:min-w-[240px] flex items-center justify-center gap-2 py-4 sm:py-3.5 px-6 rounded-2xl font-bold text-base sm:text-sm transition-all shadow-md cursor-pointer ${
               !item.isAvailable
-                ? "bg-zinc-800 text-muted-foreground cursor-not-allowed"
+                ? "bg-secondary text-muted-foreground cursor-not-allowed"
                 : justAdded
-                ? "bg-green-500 text-primary-foreground shadow-[0_0_20px_rgba(34,197,94,0.4)] scale-[1.02]"
-                : "bg-primary text-primary-foreground hover:bg-primary hover:scale-[1.02] active:scale-[0.98] shadow-[0_4px_20px_rgba(182,141,64,0.3)]"
+                ? "bg-primary text-primary-foreground shadow-[0_0_20px_rgba(78,155,38,0.4)] scale-[1.02]"
+                : "bg-primary text-primary-foreground hover:bg-primary/90 hover:scale-[1.02] active:scale-[0.98] shadow-md"
             }`}
           >
             {justAdded ? (

@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:is(.dark *));
+
 @theme {
   --color-brand-50: #f4faeb;
   --color-brand-100: #e6f5d4;
@@ -16,10 +18,25 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-success: var(--success);
   --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
 
   --font-playfair: "Playfair Display", serif;
   --font-inter: "Inter", sans-serif;
@@ -28,52 +45,54 @@
 
 @layer base {
   :root {
-    /* Light Mode */
-    --background: #F7F7F2;
-    --foreground: #111111;
+    /* ── Light Mode (Luxury Alabaster & Botanical Green) ── */
+    --background: #F9FAF7;
+    --foreground: #181B18;
     --card: #FFFFFF;
-    --card-foreground: #111111;
+    --card-foreground: #181B18;
     --popover: #FFFFFF;
-    --popover-foreground: #111111;
-    --primary: #5FAF2F;
-    --primary-foreground: #111111;
-    --secondary: #F3F4F6;
-    --secondary-foreground: #111111;
-    --muted: #F3F4F6;
-    --muted-foreground: #5F6368;
-    --accent: #F3F4F6;
-    --accent-foreground: #111111;
-    --destructive: #D95C5C;
-    --destructive-foreground: #F7F7F2;
-    --warning: #D6A84F;
-    --success: #8BD43F;
-    --border: #D9DCDD;
-    --input: #F3F4F6;
-    --ring: #5FAF2F;
+    --popover-foreground: #181B18;
+    --primary: #4E9B26;
+    --primary-foreground: #FFFFFF;
+    --secondary: #F0F3EE;
+    --secondary-foreground: #181B18;
+    --muted: #F0F3EE;
+    --muted-foreground: #5C635C;
+    --accent: #E8EDE4;
+    --accent-foreground: #181B18;
+    --destructive: #DC3838;
+    --destructive-foreground: #FFFFFF;
+    --warning: #D9822B;
+    --warning-foreground: #FFFFFF;
+    --success: #4E9B26;
+    --border: #E2E6DF;
+    --input: #FFFFFF;
+    --ring: #4E9B26;
   }
 
   .dark {
-    /* Dark Mode */
-    --background: #111111;
-    --foreground: #F7F7F2;
-    --card: #242424;
-    --card-foreground: #F7F7F2;
-    --popover: #111111;
-    --popover-foreground: #F7F7F2;
+    /* ── Dark Mode (Obsidian Carbon & Luminous Botanical Green) ── */
+    --background: #111311;
+    --foreground: #F5F7F4;
+    --card: #1D211D;
+    --card-foreground: #F5F7F4;
+    --popover: #1D211D;
+    --popover-foreground: #F5F7F4;
     --primary: #8BD43F;
-    --primary-foreground: #111111;
-    --secondary: #242424;
-    --secondary-foreground: #F7F7F2;
-    --muted: #242424;
-    --muted-foreground: #A7ABB0;
-    --accent: #242424;
-    --accent-foreground: #F7F7F2;
-    --destructive: #D95C5C;
-    --destructive-foreground: #F7F7F2;
-    --warning: #D6A84F;
+    --primary-foreground: #111311;
+    --secondary: #262B26;
+    --secondary-foreground: #F5F7F4;
+    --muted: #262B26;
+    --muted-foreground: #9CA39C;
+    --accent: #2A302A;
+    --accent-foreground: #F5F7F4;
+    --destructive: #E05353;
+    --destructive-foreground: #FFFFFF;
+    --warning: #E5A93C;
+    --warning-foreground: #111311;
     --success: #8BD43F;
-    --border: #3A3D40;
-    --input: #242424;
+    --border: #313731;
+    --input: #1D211D;
     --ring: #8BD43F;
   }
 
@@ -96,50 +115,47 @@
 
   /* Luxury scrollbar */
   ::-webkit-scrollbar {
-    width: 4px;
-    height: 4px;
+    width: 6px;
+    height: 6px;
   }
   ::-webkit-scrollbar-track {
-    background: #111;
+    background: transparent;
   }
   ::-webkit-scrollbar-thumb {
-    background: #8BCF3F;
+    background: var(--border);
     border-radius: 100px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #5D9F2F;
+    background: var(--muted-foreground);
   }
 }
 
 /* ── Glassmorphism Utilities ── */
 .glass {
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--card);
   backdrop-filter: blur(16px) saturate(1.5);
   -webkit-backdrop-filter: blur(16px) saturate(1.5);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--border);
 }
 
 .glass-dark {
-  background: rgba(8, 8, 8, 0.75);
+  background: rgba(17, 19, 17, 0.85);
   backdrop-filter: blur(24px) saturate(1.8);
   -webkit-backdrop-filter: blur(24px) saturate(1.8);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .glass-card {
-  background: rgba(18, 18, 18, 0.8);
+  background: var(--card);
   backdrop-filter: blur(20px) saturate(1.6);
   -webkit-backdrop-filter: blur(20px) saturate(1.6);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  border: 1px solid var(--border);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .glass-card:hover {
-  border-color: rgba(182, 141, 64, 0.3);
-  box-shadow:
-    0 0 0 1px rgba(182, 141, 64, 0.1),
-    0 20px 60px rgba(0, 0, 0, 0.5),
-    0 0 80px rgba(182, 141, 64, 0.05);
+  border-color: var(--primary);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
 }
 
 .glass-gold {

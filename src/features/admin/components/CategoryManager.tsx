@@ -220,19 +220,19 @@ export default function CategoryManager() {
       {isLoading ? (
         <div className="grid gap-6 grid-cols-1 md:grid-cols-2">
           {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="h-48 rounded-3xl bg-[#242424] animate-pulse" />
+            <div key={i} className="h-48 rounded-3xl bg-card border border-border animate-pulse" />
           ))}
         </div>
       ) : sortedCategories.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-20 px-4 text-center rounded-3xl border border-dashed border-[#3A3D40] bg-[#242424]/50">
-          <div className="w-16 h-16 rounded-full bg-[#3A3D40] flex items-center justify-center mb-4 text-2xl">
+        <div className="flex flex-col items-center justify-center py-20 px-4 text-center rounded-3xl border border-dashed border-border bg-card/50">
+          <div className="w-16 h-16 rounded-full bg-secondary flex items-center justify-center mb-4 text-2xl">
             📂
           </div>
-          <h3 className="text-xl font-bold text-[#F7F7F2]">No categories yet</h3>
-          <p className="text-[#A7ABB0] text-sm max-w-md mt-2 mb-6">
+          <h3 className="text-xl font-bold text-foreground">No categories yet</h3>
+          <p className="text-muted-foreground text-sm max-w-md mt-2 mb-6">
             Create categories to help customers find what they are looking for quickly.
           </p>
-          <button onClick={openNewForm} className="px-6 py-2.5 rounded-full bg-primary text-primary-foreground font-bold text-sm hover:bg-[#7bc235] transition-colors">
+          <button onClick={openNewForm} className="px-6 py-2.5 rounded-full bg-primary text-primary-foreground font-bold text-sm hover:bg-primary/90 transition-colors cursor-pointer">
             Create Category
           </button>
         </div>
@@ -245,9 +245,9 @@ export default function CategoryManager() {
             }).length;
 
             return (
-              <article key={category.id} className="bg-[#242424] rounded-3xl border border-[#3A3D40] overflow-hidden flex flex-col justify-between transition-all hover:border-primary/40 relative">
+              <article key={category.id} className="bg-card rounded-3xl border border-border overflow-hidden flex flex-col justify-between transition-all hover:border-primary/40 hover:shadow-md relative">
                 {/* ── Image & Badges ── */}
-                <div className="relative h-28 sm:h-40 w-full bg-black/40 border-b border-[#3A3D40]">
+                <div className="relative h-28 sm:h-40 w-full bg-secondary border-b border-border">
                   {category.image ? (
                     <Image
                       src={category.image}
@@ -257,7 +257,7 @@ export default function CategoryManager() {
                       className="object-cover transition-transform duration-500 group-hover:scale-105"
                     />
                   ) : (
-                    <div className="w-full h-full flex flex-col items-center justify-center bg-white/5 text-3xl">
+                    <div className="w-full h-full flex flex-col items-center justify-center bg-secondary text-3xl">
                       📂
                     </div>
                   )}
@@ -268,28 +268,28 @@ export default function CategoryManager() {
                       {category.status !== false ? "Active" : "Hidden"}
                     </span>
                   </div>
-                  <div className="absolute top-2 right-2 sm:top-3 sm:right-3 px-1.5 py-0.5 sm:px-2 sm:py-1 rounded-full bg-primary/90 text-primary-foreground text-[8px] sm:text-[10px] font-bold uppercase tracking-widest shadow-lg">
+                  <div className="absolute top-2 right-2 sm:top-3 sm:right-3 px-1.5 py-0.5 sm:px-2 sm:py-1 rounded-full bg-primary text-primary-foreground text-[8px] sm:text-[10px] font-bold uppercase tracking-widest shadow-lg">
                     {usageCount} item{usageCount !== 1 ? "s" : ""}
                   </div>
                 </div>
 
                 <div className="p-3 sm:p-5 flex-1 flex flex-col justify-between">
                   <div>
-                    <h3 className="text-sm sm:text-lg font-bold text-[#F7F7F2] leading-tight mb-1">{category.name}</h3>
+                    <h3 className="text-sm sm:text-lg font-bold text-foreground leading-tight mb-1">{category.name}</h3>
                     {category.nameAm && (
-                      <p className="text-xs text-primary/80 font-amharic mb-1">{category.nameAm}</p>
+                      <p className="text-xs text-primary font-amharic mb-1">{category.nameAm}</p>
                     )}
                     {category.description && (
-                      <p className="text-[10px] sm:text-sm text-[#A7ABB0] mt-1 line-clamp-2">{category.description}</p>
+                      <p className="text-[10px] sm:text-sm text-muted-foreground mt-1 line-clamp-2">{category.description}</p>
                     )}
                   </div>
                 </div>
 
                 <div className="flex items-center justify-between px-3 pb-3 sm:px-5 sm:pb-5 gap-2">
-                  <button onClick={() => openEditForm(category)} className="flex-1 py-1.5 sm:py-2.5 rounded-xl bg-primary/10 text-primary border border-primary/20 font-bold text-xs sm:text-sm hover:bg-primary hover:text-primary-foreground transition-colors flex items-center justify-center gap-1.5 sm:gap-2">
+                  <button onClick={() => openEditForm(category)} className="flex-1 py-1.5 sm:py-2.5 rounded-xl bg-primary/10 text-primary border border-primary/20 font-bold text-xs sm:text-sm hover:bg-primary hover:text-primary-foreground transition-colors flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer">
                     <Pencil className="w-3 h-3 sm:w-4 sm:h-4" /> <span className="hidden sm:inline">Edit</span><span className="sm:hidden">Edit</span>
                   </button>
-                  <button onClick={() => handleDelete(category, usageCount)} className="p-1.5 sm:p-2.5 rounded-xl border border-[#3A3D40] text-[#D95C5C] hover:bg-[#D95C5C]/10 transition-colors">
+                  <button onClick={() => handleDelete(category, usageCount)} className="p-1.5 sm:p-2.5 rounded-xl border border-border text-destructive hover:bg-destructive/10 transition-colors cursor-pointer">
                     <Trash2 className="w-4 h-4 sm:w-5 sm:h-5" />
                   </button>
                 </div>
@@ -303,14 +303,14 @@ export default function CategoryManager() {
       {isFormOpen && (
         <div className="fixed inset-0 z-50 flex items-end md:items-center justify-center sm:p-4">
           <div className="absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity" onClick={closeForm} />
-          <div className="relative w-full max-w-lg max-h-[90vh] md:max-h-[85vh] h-full sm:h-auto animate-in slide-in-from-bottom-full md:slide-in-from-bottom-10 md:fade-in duration-300 rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col bg-[#111111] md:bg-[#242424] md:border md:border-[#3A3D40] overflow-hidden">
+          <div className="relative w-full max-w-lg max-h-[90vh] md:max-h-[85vh] h-full sm:h-auto animate-in slide-in-from-bottom-full md:slide-in-from-bottom-10 md:fade-in duration-300 rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col bg-card md:border md:border-border overflow-hidden">
             
-            <div className="flex items-center justify-between p-4 md:p-6 border-b border-[#3A3D40] sticky top-0 bg-[#111111] md:bg-[#242424] z-10">
+            <div className="flex items-center justify-between p-4 md:p-6 border-b border-border sticky top-0 bg-card z-10">
               <div>
-                <h2 className="text-xl md:text-2xl font-bold text-[#F7F7F2]">{editingCategory ? "Edit Category" : "Create Category"}</h2>
-                <p className="text-xs md:text-sm text-[#A7ABB0] mt-1">Configure section details.</p>
+                <h2 className="text-xl md:text-2xl font-bold text-foreground">{editingCategory ? "Edit Category" : "Create Category"}</h2>
+                <p className="text-xs md:text-sm text-muted-foreground mt-1">Configure section details.</p>
               </div>
-              <button onClick={closeForm} className="p-2 rounded-full bg-white/5 text-[#A7ABB0] hover:text-[#F7F7F2] hover:bg-white/10 transition-colors">
+              <button onClick={closeForm} className="p-2 rounded-full bg-secondary text-muted-foreground hover:text-foreground transition-colors cursor-pointer">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -318,42 +318,42 @@ export default function CategoryManager() {
             <div className="flex-1 overflow-y-auto p-4 md:p-6">
               <form id="category-form" onSubmit={handleSubmit} className="space-y-5">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-[#A7ABB0]">Name (English) *</label>
-                  <input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Main Course" className="w-full rounded-xl border border-[#3A3D40] bg-[#111111] px-4 py-3 text-sm text-[#F7F7F2] outline-none transition-all focus:border-primary" required />
+                  <label className="text-xs font-semibold text-muted-foreground">Name (English) *</label>
+                  <input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Main Course" className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground outline-none transition-all focus:border-primary" required />
                 </div>
                 
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-[#A7ABB0]">Name (Amharic)</label>
-                  <input value={nameAm} onChange={(e) => setNameAm(e.target.value)} placeholder="e.g. ዋና ምግብ" className="w-full rounded-xl border border-[#3A3D40] bg-[#111111] px-4 py-3 text-sm text-[#F7F7F2] outline-none transition-all focus:border-primary font-amharic" />
+                  <label className="text-xs font-semibold text-muted-foreground">Name (Amharic)</label>
+                  <input value={nameAm} onChange={(e) => setNameAm(e.target.value)} placeholder="e.g. ዋና ምግብ" className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground outline-none transition-all focus:border-primary font-amharic" />
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-[#A7ABB0]">Description (English)</label>
-                  <textarea value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Brief description of this section" rows={2} className="w-full rounded-xl border border-[#3A3D40] bg-[#111111] px-4 py-3 text-sm text-[#F7F7F2] outline-none transition-all focus:border-primary resize-none" />
+                  <label className="text-xs font-semibold text-muted-foreground">Description (English)</label>
+                  <textarea value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Brief description of this section" rows={2} className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground outline-none transition-all focus:border-primary resize-none" />
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-[#A7ABB0]">Description (Amharic)</label>
-                  <textarea value={descriptionAm} onChange={(e) => setDescriptionAm(e.target.value)} placeholder="የዚህ ክፍል አጭር መግለጫ" rows={2} className="w-full rounded-xl border border-[#3A3D40] bg-[#111111] px-4 py-3 text-sm text-[#F7F7F2] outline-none transition-all focus:border-primary resize-none font-amharic" />
+                  <label className="text-xs font-semibold text-muted-foreground">Description (Amharic)</label>
+                  <textarea value={descriptionAm} onChange={(e) => setDescriptionAm(e.target.value)} placeholder="የዚህ ክፍል አጭር መግለጫ" rows={2} className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground outline-none transition-all focus:border-primary resize-none font-amharic" />
                 </div>
 
                 {/* Category Image with file upload & preview */}
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-[#A7ABB0]">Category Image</label>
+                  <label className="text-xs font-semibold text-muted-foreground">Category Image</label>
                   <div className="flex flex-col gap-3">
                     {image ? (
-                      <div className="relative h-28 w-full rounded-xl overflow-hidden border border-[#3A3D40]">
+                      <div className="relative h-28 w-full rounded-xl overflow-hidden border border-border">
                         <Image src={image} alt="Preview" fill unoptimized className="object-cover" />
                         <button
                           type="button"
                           onClick={() => setImage("")}
-                          className="absolute top-2 right-2 p-1.5 rounded-full bg-black/60 text-white hover:bg-red-500/80 transition-colors"
+                          className="absolute top-2 right-2 p-1.5 rounded-full bg-black/60 text-white hover:bg-destructive transition-colors cursor-pointer"
                         >
                           <X className="w-4 h-4" />
                         </button>
                       </div>
                     ) : (
-                      <label className="flex flex-col items-center justify-center h-28 w-full rounded-xl border-2 border-dashed border-[#3A3D40] bg-white/5 hover:bg-white/10 transition-colors cursor-pointer text-[#A7ABB0] hover:text-[#F7F7F2] hover:border-primary/50 group">
+                      <label className="flex flex-col items-center justify-center h-28 w-full rounded-xl border-2 border-dashed border-border bg-secondary hover:bg-secondary/70 transition-colors cursor-pointer text-muted-foreground hover:text-foreground hover:border-primary/50 group">
                         {isUploading ? (
                           <span className="text-xs font-medium animate-pulse">Uploading to Cloudinary...</span>
                         ) : (
@@ -366,37 +366,37 @@ export default function CategoryManager() {
                       </label>
                     )}
 
-                    {uploadError && <p className="text-xs text-red-400">{uploadError}</p>}
+                    {uploadError && <p className="text-xs text-destructive">{uploadError}</p>}
 
                     <input
                       value={image}
                       onChange={(e) => setImage(e.target.value)}
                       placeholder="Or paste an image URL"
-                      className="w-full rounded-xl border border-[#3A3D40] bg-[#111111] px-4 py-2.5 text-xs text-[#F7F7F2] outline-none focus:border-primary"
+                      className="w-full rounded-xl border border-border bg-background px-4 py-2.5 text-xs text-foreground outline-none focus:border-primary"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-1.5">
-                    <label className="text-xs font-semibold text-[#A7ABB0]">Display Order</label>
-                    <input type="number" value={orderIndex} onChange={(e) => setOrderIndex(e.target.value)} placeholder="0" className="w-full rounded-xl border border-[#3A3D40] bg-[#111111] px-4 py-3 text-sm text-[#F7F7F2] outline-none transition-all focus:border-primary" />
-                    <p className="text-[10px] text-[#A7ABB0]">Lower numbers appear first.</p>
+                    <label className="text-xs font-semibold text-muted-foreground">Display Order</label>
+                    <input type="number" value={orderIndex} onChange={(e) => setOrderIndex(e.target.value)} placeholder="0" className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground outline-none transition-all focus:border-primary" />
+                    <p className="text-[10px] text-muted-foreground">Lower numbers appear first.</p>
                   </div>
                   
                   <div className="space-y-1.5">
-                    <label className="text-xs font-semibold text-[#A7ABB0]">Visibility</label>
-                    <button type="button" onClick={() => setStatus(!status)} className={`w-full flex items-center justify-between px-4 py-3.5 rounded-xl border transition-all ${status ? "bg-[#8BD43F]/10 border-[#8BD43F]/30 text-[#8BD43F]" : "bg-[#D95C5C]/10 border-[#D95C5C]/30 text-[#D95C5C]"}`}>
+                    <label className="text-xs font-semibold text-muted-foreground">Visibility</label>
+                    <button type="button" onClick={() => setStatus(!status)} className={`w-full flex items-center justify-between px-4 py-3.5 rounded-xl border transition-all cursor-pointer ${status ? "bg-primary/10 border-primary/30 text-primary" : "bg-destructive/10 border-destructive/30 text-destructive"}`}>
                       <span className="font-bold text-sm">{status ? "Active" : "Hidden"}</span>
-                      <div className={`w-3 h-3 rounded-full ${status ? "bg-[#8BD43F]" : "bg-[#D95C5C]"}`} />
+                      <div className={`w-3 h-3 rounded-full ${status ? "bg-primary" : "bg-destructive"}`} />
                     </button>
                   </div>
                 </div>
               </form>
             </div>
 
-            <div className="p-4 md:p-6 border-t border-[#3A3D40] bg-[#111111] md:bg-[#242424] sticky bottom-0">
-              <button type="submit" form="category-form" disabled={isSaving || isUploading} className="w-full py-3.5 rounded-xl bg-primary text-primary-foreground font-black tracking-wide uppercase hover:bg-[#7bc235] transition-colors disabled:opacity-50">
+            <div className="p-4 md:p-6 border-t border-border bg-card sticky bottom-0">
+              <button type="submit" form="category-form" disabled={isSaving || isUploading} className="w-full py-3.5 rounded-xl bg-primary text-primary-foreground font-black tracking-wide uppercase hover:bg-primary/90 transition-colors disabled:opacity-50 cursor-pointer shadow-md">
                 {isSaving ? "Saving..." : (editingCategory ? "Update Category" : "Create Category")}
               </button>
             </div>

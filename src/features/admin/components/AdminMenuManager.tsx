@@ -187,22 +187,22 @@ export default function AdminMenuManager() {
       {/* ── Content Grid ── */}
       {isLoading ? (
         <div className="grid gap-3 grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-          {[1,2,3,4].map((i) => (
-            <div key={i} className="h-[360px] rounded-3xl bg-[#242424] animate-pulse" />
+          {[1,2,3,4,5,6].map((i) => (
+            <div key={i} className="h-[360px] rounded-3xl bg-card border border-border animate-pulse" />
           ))}
         </div>
       ) : filteredItems.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-20 px-4 text-center rounded-3xl border border-dashed border-[#3A3D40] bg-[#242424]/50">
-          <div className="w-16 h-16 rounded-full bg-[#3A3D40] flex items-center justify-center mb-4 text-2xl">
+        <div className="flex flex-col items-center justify-center py-20 px-4 text-center rounded-3xl border border-dashed border-border bg-card/50">
+          <div className="w-16 h-16 rounded-full bg-secondary flex items-center justify-center mb-4 text-2xl">
             🍽️
           </div>
-          <h3 className="text-xl font-bold text-[#F7F7F2]">No menu items found</h3>
-          <p className="text-[#A7ABB0] text-sm max-w-md mt-2 mb-6">
+          <h3 className="text-xl font-bold text-foreground">No menu items found</h3>
+          <p className="text-muted-foreground text-sm max-w-md mt-2 mb-6">
             We couldn't find anything matching your search. Try adjusting your filters or create a new item.
           </p>
           <button
             onClick={openNewForm}
-            className="px-6 py-2.5 rounded-full bg-white/10 text-[#F7F7F2] font-bold text-sm hover:bg-white/20 transition-colors"
+            className="px-6 py-2.5 rounded-full bg-primary/10 border border-primary/20 text-primary font-bold text-sm hover:bg-primary/20 transition-colors"
           >
             Create New Item
           </button>
