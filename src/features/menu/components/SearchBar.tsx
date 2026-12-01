@@ -11,6 +11,7 @@ type SearchBarProps = {
   onFilterToggle?: () => void;
   placeholder?: string;
   popularSearches?: string[];
+  showSuggestions?: boolean;
 };
 
 export default function SearchBar({
@@ -19,6 +20,7 @@ export default function SearchBar({
   onFilterToggle,
   placeholder,
   popularSearches = [],
+  showSuggestions = true,
 }: SearchBarProps) {
   const [isFocused, setIsFocused] = useState(false);
   const [recentSearches, setRecentSearches] = useState<string[]>([]);
@@ -68,7 +70,7 @@ export default function SearchBar({
       initial={{ opacity: 0, y: 20, scale: 0.95 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={{ duration: 0.6, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
-      className="relative w-full z-50"
+      className="relative w-full z-30"
     >
       <div
         className={`flex items-center gap-3 rounded-2xl px-4 py-3 sm:px-5 sm:py-4 transition-all duration-300 bg-card border shadow-xs backdrop-blur-xl ${
@@ -107,21 +109,27 @@ export default function SearchBar({
           </motion.button>
         )}
 
-        {/* Divider */}
-        <div className="w-px h-5 bg-border flex-shrink-0 mx-1" />
+        {onFilterToggle && (
+          <>
+            {/* Divider */}
+            <div className="w-px h-5 bg-border flex-shrink-0 mx-1" />
 
-        {/* Filter button */}
-        <button 
-          onClick={onFilterToggle}
-          className="flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-xl bg-primary/10 border border-primary/20 hover:bg-primary/20 transition-all cursor-pointer"
-        >
-          <SlidersHorizontal className="w-3.5 h-3.5 text-primary" />
-        </button>
+            {/* Filter button */}
+            <button
+              type="button"
+              onClick={onFilterToggle}
+              aria-label="Toggle Filters"
+              className="flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-xl bg-primary/10 border border-primary/20 hover:bg-primary/20 transition-all cursor-pointer"
+            >
+              <SlidersHorizontal className="w-3.5 h-3.5 text-primary" />
+            </button>
+          </>
+        )}
       </div>
 
       {/* Search Dropdown */}
       <AnimatePresence>
-        {isFocused && (recentSearches.length > 0 || popularSearches.length > 0) && (
+        {showSuggestions && isFocused && (recentSearches.length > 0 || popularSearches.length > 0) && (
           <motion.div
             initial={{ opacity: 0, y: 10, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}

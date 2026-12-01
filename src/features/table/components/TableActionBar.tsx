@@ -84,26 +84,26 @@ export default function TableActionBar() {
       {/* Call Waiter Modal */}
       <AnimatePresence>
         {showWaiterModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className={`w-full max-w-md bg-[#242424] border border-[#3A3D40] rounded-3xl p-6 shadow-2xl space-y-5 ${locale === "am" ? "font-amharic" : ""}`}
+              className={`w-full max-w-md bg-card border border-border rounded-3xl p-6 shadow-2xl space-y-5 ${locale === "am" ? "font-amharic" : ""}`}
             >
-              <div className="flex items-center justify-between border-b border-[#3A3D40] pb-4">
+              <div className="flex items-center justify-between border-b border-border pb-4">
                 <div className="flex items-center gap-2.5">
                   <div className="w-9 h-9 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center">
                     <BellRing className="w-5 h-5 text-primary" />
                   </div>
                   <div>
-                    <h3 className="font-bold text-[#F7F7F2] text-lg">{t("table.call_waiter")}</h3>
-                    <p className="text-xs text-[#A7ABB0]">{t("cart.table")} {tableContext.tableNumber}</p>
+                    <h3 className="font-bold text-foreground text-lg">{t("table.call_waiter")}</h3>
+                    <p className="text-xs text-muted-foreground">{t("cart.table")} {tableContext.tableNumber}</p>
                   </div>
                 </div>
                 <button
                   onClick={() => setShowWaiterModal(false)}
-                  className="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center text-[#A7ABB0] hover:text-[#F7F7F2]"
+                  className="w-8 h-8 rounded-full bg-secondary flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -111,20 +111,20 @@ export default function TableActionBar() {
 
               {successMessage ? (
                 <div className="py-8 flex flex-col items-center justify-center text-center space-y-3">
-                  <CheckCircle2 className="w-12 h-12 text-[#8BD43F] animate-bounce" />
-                  <p className="font-bold text-[#F7F7F2]">{successMessage}</p>
+                  <CheckCircle2 className="w-12 h-12 text-primary animate-bounce" />
+                  <p className="font-bold text-foreground">{successMessage}</p>
                 </div>
               ) : (
                 <div className="space-y-4">
-                  <p className="text-sm font-semibold text-[#A7ABB0]">{t("table.how_help")}</p>
+                  <p className="text-sm font-semibold text-muted-foreground">{t("table.how_help")}</p>
 
                   <div className="grid grid-cols-2 gap-3">
                     <button
                       onClick={() => setSelectedType("CALL_WAITER")}
-                      className={`flex flex-col items-center justify-center gap-2 p-4 rounded-2xl border transition-all ${
+                      className={`flex flex-col items-center justify-center gap-2 p-4 rounded-2xl border transition-all cursor-pointer ${
                         selectedType === "CALL_WAITER"
                           ? "bg-primary/10 border-primary/30 text-primary shadow-sm"
-                          : "bg-[#111111] border-[#3A3D40] text-[#A7ABB0] hover:border-primary/20"
+                          : "bg-background border-border text-muted-foreground hover:border-primary/20"
                       }`}
                     >
                       <BellRing className="w-6 h-6" />
@@ -132,10 +132,10 @@ export default function TableActionBar() {
                     </button>
                     <button
                       onClick={() => setSelectedType("REQUEST_WATER")}
-                      className={`flex flex-col items-center justify-center gap-2 p-4 rounded-2xl border transition-all ${
+                      className={`flex flex-col items-center justify-center gap-2 p-4 rounded-2xl border transition-all cursor-pointer ${
                         selectedType === "REQUEST_WATER"
-                          ? "bg-blue-500/10 border-blue-500/30 text-blue-400 shadow-sm"
-                          : "bg-[#111111] border-[#3A3D40] text-[#A7ABB0] hover:border-blue-500/20"
+                          ? "bg-blue-500/10 border-blue-500/30 text-blue-600 dark:text-blue-400 shadow-sm"
+                          : "bg-background border-border text-muted-foreground hover:border-blue-500/20"
                       }`}
                     >
                       <Droplets className="w-6 h-6" />
@@ -143,10 +143,10 @@ export default function TableActionBar() {
                     </button>
                     <button
                       onClick={() => setSelectedType("REQUEST_CUTLERY")}
-                      className={`flex flex-col items-center justify-center gap-2 p-4 rounded-2xl border transition-all ${
+                      className={`flex flex-col items-center justify-center gap-2 p-4 rounded-2xl border transition-all cursor-pointer ${
                         selectedType === "REQUEST_CUTLERY"
-                          ? "bg-amber-500/10 border-amber-500/30 text-amber-500 shadow-sm"
-                          : "bg-[#111111] border-[#3A3D40] text-[#A7ABB0] hover:border-amber-500/20"
+                          ? "bg-amber-500/10 border-amber-500/30 text-amber-600 dark:text-amber-400 shadow-sm"
+                          : "bg-background border-border text-muted-foreground hover:border-amber-500/20"
                       }`}
                     >
                       <Utensils className="w-6 h-6" />
@@ -154,10 +154,10 @@ export default function TableActionBar() {
                     </button>
                     <button
                       onClick={() => setSelectedType("CUSTOM")}
-                      className={`flex flex-col items-center justify-center gap-2 p-4 rounded-2xl border transition-all ${
+                      className={`flex flex-col items-center justify-center gap-2 p-4 rounded-2xl border transition-all cursor-pointer ${
                         selectedType === "CUSTOM"
-                          ? "bg-white/10 border-white/20 text-[#F7F7F2] shadow-sm"
-                          : "bg-[#111111] border-[#3A3D40] text-[#A7ABB0] hover:border-white/10"
+                          ? "bg-secondary border-primary/30 text-foreground shadow-sm"
+                          : "bg-background border-border text-muted-foreground hover:border-primary/20"
                       }`}
                     >
                       <HelpCircle className="w-6 h-6" />
@@ -172,7 +172,7 @@ export default function TableActionBar() {
                         onChange={(e) => setCustomNote(e.target.value)}
                         placeholder={t("table.custom_placeholder")}
                         rows={2}
-                        className="w-full bg-[#111111] border border-[#3A3D40] rounded-xl px-4 py-3 text-sm text-[#F7F7F2] placeholder:text-muted-foreground focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/30 resize-none transition-all"
+                        className="w-full bg-background border border-border rounded-xl px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/30 resize-none transition-all"
                       />
                     </motion.div>
                   )}
@@ -181,7 +181,7 @@ export default function TableActionBar() {
                     <button
                       onClick={handleCallWaiter}
                       disabled={isSubmitting || (selectedType === "CUSTOM" && !customNote.trim())}
-                      className="w-full py-3.5 rounded-xl bg-primary text-primary-foreground font-black tracking-widest uppercase hover:bg-[#7bc235] transition-colors disabled:opacity-50 flex justify-center items-center gap-2"
+                      className="w-full py-3.5 rounded-xl bg-primary text-primary-foreground font-black tracking-widest uppercase hover:bg-primary/90 transition-colors disabled:opacity-50 flex justify-center items-center gap-2 cursor-pointer"
                     >
                       {isSubmitting ? (
                         <>

@@ -210,7 +210,7 @@ export default function MenuCard({ item, onViewDetails, index = 0 }: MenuCardPro
             type="button"
             disabled={!item.isAvailable}
             onClick={handleAddToCart}
-            className={`flex items-center justify-center gap-1 px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-lg sm:rounded-xl text-[10px] sm:text-xs font-bold transition-all ${!item.isAvailable ? "bg-zinc-800 text-muted-foreground cursor-not-allowed" : justAdded ? "bg-green-500 text-primary-foreground shadow-[0_0_12px_rgba(34,197,94,0.4)]" : "bg-primary text-primary-foreground hover:bg-primary hover:scale-[1.03] active:scale-95 shadow-[0_2px_10px_rgba(182,141,64,0.25)]"}`}
+            className={`flex items-center justify-center gap-1 px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-lg sm:rounded-xl text-[10px] sm:text-xs font-bold transition-all ${!item.isAvailable ? "bg-secondary text-muted-foreground cursor-not-allowed" : justAdded ? "bg-green-500 text-primary-foreground shadow-[0_0_12px_rgba(34,197,94,0.4)]" : "bg-primary text-primary-foreground hover:bg-primary/90 hover:scale-[1.03] active:scale-95 shadow-sm cursor-pointer"}`}
           >
             {justAdded ? (
               <><Check className="w-3 h-3 stroke-[2.5]" /><span className={locale === "am" ? "font-amharic" : ""}>{t("menu.added")}</span></>

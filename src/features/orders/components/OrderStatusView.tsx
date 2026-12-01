@@ -143,7 +143,7 @@ export default function OrderStatusView({ initialOrder }: { initialOrder: OrderR
                         ? "bg-primary text-primary-foreground shadow-[0_0_15px_rgba(182,141,64,0.5)]"
                         : isPast
                         ? "bg-green-500/20 text-green-400 border border-green-500/40"
-                        : "bg-zinc-800 text-muted-foreground"
+                        : "bg-secondary text-muted-foreground"
                     }`}
                   >
                     <Icon className="w-5 h-5" />

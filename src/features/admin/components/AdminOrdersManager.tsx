@@ -169,10 +169,10 @@ export default function AdminOrdersManager() {
 
         <button
           onClick={() => setSoundEnabled(!soundEnabled)}
-          className={`flex items-center justify-center gap-2 px-4 py-2.5 rounded-full border text-xs font-bold transition-all w-full sm:w-auto ${
+          className={`flex items-center justify-center gap-2 px-4 py-2.5 rounded-full border text-xs font-bold transition-all w-full sm:w-auto cursor-pointer ${
             soundEnabled
               ? "bg-primary/10 border-primary/30 text-primary hover:bg-primary/20"
-              : "bg-white/5 border-white/10 text-muted-foreground hover:bg-white/10"
+              : "bg-card border-border text-muted-foreground hover:bg-secondary hover:text-foreground"
           }`}
         >
           {soundEnabled ? <Volume2 className="w-4 h-4 text-primary" /> : <VolumeX className="w-4 h-4" />}
@@ -186,6 +186,7 @@ export default function AdminOrdersManager() {
           value={search}
           onChange={setSearch}
           placeholder="Search by order #, customer name, phone, table number, or dish..."
+          showSuggestions={false}
         />
 
         {/* Filter Pills with Counts */}
@@ -225,9 +226,9 @@ export default function AdminOrdersManager() {
       )}
 
       {isLoading ? (
-        <div className="grid gap-4 sm:gap-5 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-          {[1, 2, 3, 4, 5].map((i) => (
-            <div key={i} className="h-64 rounded-3xl bg-card border border-border animate-pulse" />
+        <div className="grid gap-5 grid-cols-1 lg:grid-cols-2 xl:grid-cols-3">
+          {[1, 2, 3, 4, 5, 6].map((i) => (
+            <div key={i} className="h-72 rounded-3xl bg-card border border-border animate-pulse" />
           ))}
         </div>
       ) : filteredOrders.length === 0 ? (
@@ -241,7 +242,7 @@ export default function AdminOrdersManager() {
           </p>
         </div>
       ) : (
-        <div className="grid gap-4 sm:gap-5 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+        <div className="grid gap-5 grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 items-stretch">
           {filteredOrders.map((order) => (
             <OrderCard key={order.id} order={order} onUpdateStatus={updateStatus} />
           ))}

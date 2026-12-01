@@ -44,7 +44,7 @@ export async function PUT(request: NextRequest) {
     if (!restaurant) {
       restaurant = await prisma.restaurant.create({
         data: {
-          name: body.name?.trim() || "Aroma Restaurant",
+          name: "Aroma Restaurant",
           description: body.description?.trim() || null,
           phone: body.phone?.trim() || null,
           email: body.email?.trim() || null,
@@ -59,7 +59,7 @@ export async function PUT(request: NextRequest) {
       restaurant = await prisma.restaurant.update({
         where: { id: restaurant.id },
         data: {
-          ...(body.name !== undefined && { name: body.name.trim() }),
+          name: "Aroma Restaurant",
           ...(body.description !== undefined && { description: body.description?.trim() || null }),
           ...(body.phone !== undefined && { phone: body.phone?.trim() || null }),
           ...(body.email !== undefined && { email: body.email?.trim() || null }),

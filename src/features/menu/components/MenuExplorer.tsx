@@ -174,24 +174,24 @@ export default function MenuExplorer({ showHero = false }: { showHero?: boolean 
               exit={{ opacity: 0, height: 0 }}
               className="overflow-hidden"
             >
-              <div className="p-5 rounded-3xl bg-[#121212] border border-border shadow-2xl space-y-5">
+              <div className="p-5 rounded-3xl bg-card border border-border shadow-xl space-y-5">
                 
                 {/* Properties */}
                 <div>
                   <h4 className="text-xs font-semibold text-muted-foreground mb-3 uppercase tracking-wider">{t("menu.properties_diet")}</h4>
                   <div className="flex flex-wrap gap-2">
                     {[
-                      { key: 'vegetarian', label: t("menu.vegetarian"), color: 'bg-green-500/10 text-green-400 border-green-500/30' },
-                      { key: 'vegan', label: t("menu.vegan"), color: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30' },
-                      { key: 'spicy', label: t("menu.spicy"), color: 'bg-red-500/10 text-red-400 border-red-500/30' },
+                      { key: 'vegetarian', label: t("menu.vegetarian"), color: 'bg-green-500/10 text-green-600 dark:text-green-400 border-green-500/30' },
+                      { key: 'vegan', label: t("menu.vegan"), color: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30' },
+                      { key: 'spicy', label: t("menu.spicy"), color: 'bg-red-500/10 text-red-600 dark:text-red-400 border-red-500/30' },
                     ].map(prop => (
                       <button
                         key={prop.key}
                         onClick={() => setFilters({ ...filters, [prop.key]: !filters[prop.key as keyof typeof filters] })}
-                        className={`px-4 py-2 rounded-xl text-xs font-bold border transition-all ${
+                        className={`px-4 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
                           filters[prop.key as keyof typeof filters] 
                             ? prop.color 
-                            : 'bg-card border-border text-muted-foreground hover:bg-zinc-800'
+                            : 'bg-secondary border-border text-muted-foreground hover:text-foreground hover:bg-secondary/70'
                         }`}
                       >
                         {prop.label}
@@ -211,10 +211,10 @@ export default function MenuExplorer({ showHero = false }: { showHero?: boolean 
                         placeholder={t("menu.min")}
                         value={filters.minPrice}
                         onChange={(e) => setFilters({ ...filters, minPrice: e.target.value })}
-                        className="w-full bg-card border border-border rounded-xl py-2 pl-7 pr-3 text-foreground placeholder-zinc-600 outline-none focus:border-primary/50 text-sm"
+                        className="w-full bg-background border border-border rounded-xl py-2 pl-10 pr-3 text-foreground placeholder:text-muted-foreground outline-none focus:border-primary/50 text-sm"
                       />
                     </div>
-                    <span className="text-zinc-600">-</span>
+                    <span className="text-muted-foreground">-</span>
                     <div className="relative flex-1">
                       <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground text-[10px]">ETB</span>
                       <input 
@@ -222,7 +222,7 @@ export default function MenuExplorer({ showHero = false }: { showHero?: boolean 
                         placeholder={t("menu.max")}
                         value={filters.maxPrice}
                         onChange={(e) => setFilters({ ...filters, maxPrice: e.target.value })}
-                        className="w-full bg-card border border-border rounded-xl py-2 pl-7 pr-3 text-foreground placeholder-zinc-600 outline-none focus:border-primary/50 text-sm"
+                        className="w-full bg-background border border-border rounded-xl py-2 pl-10 pr-3 text-foreground placeholder:text-muted-foreground outline-none focus:border-primary/50 text-sm"
                       />
                     </div>
                   </div>
@@ -264,12 +264,7 @@ export default function MenuExplorer({ showHero = false }: { showHero?: boolean 
             initial={{ opacity: 0, y: 20, x: "-50%" }}
             animate={{ opacity: 1, y: 0, x: "-50%" }}
             exit={{ opacity: 0, y: 20, x: "-50%" }}
-            className="fixed bottom-28 sm:bottom-36 left-1/2 z-50 flex items-center gap-2 px-5 py-3 rounded-2xl shadow-xl"
-            style={{
-              background: "rgba(18,18,18,0.95)",
-              backdropFilter: "blur(20px)",
-              border: "1px solid rgba(182,141,64,0.25)",
-            }}
+            className="fixed bottom-28 sm:bottom-36 left-1/2 z-50 flex items-center gap-2 px-5 py-3 rounded-2xl shadow-xl bg-card/95 backdrop-blur-xl border border-primary/30"
           >
             <Sparkles className="w-4 h-4 text-primary flex-shrink-0" />
             <span className={`text-sm text-foreground whitespace-nowrap ${locale === "am" ? "font-amharic" : ""}`}>

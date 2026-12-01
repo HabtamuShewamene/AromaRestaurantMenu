@@ -180,7 +180,12 @@ export default function AdminMenuManager() {
 
       {/* ── Filters & Search ── */}
       <div className="flex flex-col gap-4 mb-8">
-        <SearchBar value={search} onChange={setSearch} placeholder="Search by name, description, or category..." />
+        <SearchBar
+          value={search}
+          onChange={setSearch}
+          placeholder="Search by name, description, or category..."
+          showSuggestions={false}
+        />
         <FilterBar categories={filterCategories} activeCategory={activeCategory} onSelect={setActiveCategory} />
       </div>
 
