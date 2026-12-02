@@ -1,5 +1,42 @@
 import prisma from "@/server/db/prisma";
-import { getOrCreateActiveSession } from "@/server/services/table.service";
+import { getOrCreateActiveSessionId } from "@/server/services/table.service";
+
+const ORDER_LIST_SELECT = {
+  id: true,
+  userId: true,
+  tableId: true,
+  tableSessionId: true,
+  customerName: true,
+  customerEmail: true,
+  customerPhone: true,
+  orderType: true,
+  status: true,
+  totalAmount: true,
+  notes: true,
+  createdAt: true,
+  updatedAt: true,
+  table: {
+    select: {
+      number: true,
+      label: true,
+    },
+  },
+  items: {
+    select: {
+      id: true,
+      itemId: true,
+      quantity: true,
+      price: true,
+      notes: true,
+      item: {
+        select: {
+          name: true,
+          nameAm: true,
+        },
+      },
+    },
+  },
+} as const;
 
 export type CreateOrderItemInput = {
   itemId: string;
@@ -32,6 +69,7 @@ export async function createOrder(input: CreateOrderInput) {
   if (input.tableNumber && !resolvedTableId) {
     const table = await prisma.diningTable.findUnique({
       where: { number: input.tableNumber },
+      select: { id: true },
     });
     if (table) {
       resolvedTableId = table.id;
@@ -39,16 +77,24 @@ export async function createOrder(input: CreateOrderInput) {
   }
 
   if (resolvedTableId && !resolvedSessionId) {
-    const activeSession = await getOrCreateActiveSession(resolvedTableId);
-    resolvedSessionId = activeSession.id;
+    resolvedSessionId = await getOrCreateActiveSessionId(resolvedTableId);
   }
 
   // 2. Fetch menu items to validate availability and pricing
   const itemIds = input.items.map((i) => i.itemId);
   const menuItems = await prisma.menuItem.findMany({
     where: { id: { in: itemIds } },
-    include: {
-      ingredients: true,
+    select: {
+      id: true,
+      name: true,
+      price: true,
+      isAvailable: true,
+      ingredients: {
+        select: {
+          ingredientId: true,
+          quantity: true,
+        },
+      },
     },
   });
 
@@ -101,15 +147,7 @@ export async function createOrder(input: CreateOrderInput) {
         })),
       },
     },
-    include: {
-      items: {
-        include: {
-          item: true,
-        },
-      },
-      table: true,
-      tableSession: true,
-    },
+    select: ORDER_LIST_SELECT,
   });
 
   // 5. Automatic Inventory Stock Deduction (if recipes configured)
@@ -146,29 +184,20 @@ export async function createOrder(input: CreateOrderInput) {
 }
 
 export async function updateOrderStatus(orderId: string, nextStatus: string) {
-  const current = await prisma.order.findUnique({
-    where: { id: orderId },
-  });
-
-  if (!current) {
-    throw new Error("Order not found");
-  }
-
   const normalizedNext = nextStatus.toUpperCase();
 
-  return prisma.order.update({
-    where: { id: orderId },
-    data: { status: normalizedNext },
-    include: {
-      items: {
-        include: {
-          item: true,
-        },
-      },
-      table: true,
-      tableSession: true,
-    },
-  });
+  try {
+    return await prisma.order.update({
+      where: { id: orderId },
+      data: { status: normalizedNext },
+      select: ORDER_LIST_SELECT,
+    });
+  } catch (err: any) {
+    if (err?.code === "P2025") {
+      throw new Error("Order not found");
+    }
+    throw err;
+  }
 }
 
 export async function getOrders(filters: {
@@ -187,16 +216,7 @@ export async function getOrders(filters: {
 
   return prisma.order.findMany({
     where,
-    include: {
-      items: {
-        include: {
-          item: true,
-        },
-      },
-      table: true,
-      tableSession: true,
-      user: true,
-    },
+    select: ORDER_LIST_SELECT,
     orderBy: { createdAt: "desc" },
     take: filters.limit || 100,
   });
@@ -205,16 +225,7 @@ export async function getOrders(filters: {
 export async function getOrderById(orderId: string) {
   return prisma.order.findUnique({
     where: { id: orderId },
-    include: {
-      items: {
-        include: {
-          item: true,
-        },
-      },
-      table: true,
-      tableSession: true,
-      user: true,
-    },
+    select: ORDER_LIST_SELECT,
   });
 }
 
@@ -223,16 +234,7 @@ export async function getKitchenOrders() {
     where: {
       status: { in: ["NEW", "CONFIRMED", "PREPARING", "READY", "pending", "preparing", "ready"] },
     },
-    include: {
-      items: {
-        include: {
-          item: true,
-
-        },
-      },
-      table: true,
-      tableSession: true,
-    },
+    select: ORDER_LIST_SELECT,
     orderBy: { createdAt: "asc" }, // FIFO: Oldest orders first
   });
 }

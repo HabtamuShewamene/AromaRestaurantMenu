@@ -33,11 +33,11 @@ export default function FilterBar({
           return (
             <motion.button
               key={category}
-              initial={{ opacity: 0, x: -10 }}
+              initial={{ opacity: 0, x: -6 }}
               animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.4, delay: idx * 0.05 }}
+              transition={{ duration: 0.2 }}
               onClick={() => onSelect(category)}
-              className={`relative flex-shrink-0 flex items-center gap-2 px-3 sm:px-5 py-2 rounded-full text-sm font-medium transition-all duration-300 cursor-pointer ${
+              className={`relative flex-shrink-0 flex items-center gap-2 px-3 sm:px-5 py-2 rounded-full text-sm font-medium transition-all duration-200 cursor-pointer ${
                 isActive
                   ? "bg-primary text-primary-foreground font-bold shadow-sm shadow-primary/30"
                   : "bg-card text-muted-foreground border border-border hover:border-primary/40 hover:text-foreground"
@@ -49,16 +49,6 @@ export default function FilterBar({
                 strokeWidth={isActive ? 2 : 1.5}
               />
               <span className="whitespace-nowrap">{category}</span>
-
-              {/* Active shimmer */}
-              {isActive && (
-                <motion.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: [0, 0.3, 0] }}
-                  transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
-                  className="absolute inset-0 rounded-full bg-white/20"
-                />
-              )}
             </motion.button>
           );
         })}

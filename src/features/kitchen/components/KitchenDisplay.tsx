@@ -32,7 +32,6 @@ export default function KitchenDisplay() {
   const [orders, setOrders] = useState<OrderRecord[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [soundEnabled, setSoundEnabled] = useState(true);
-  const [currentTime, setCurrentTime] = useState(new Date());
   
   const seenOrderIds = useRef<Set<string>>(new Set());
   const isInitialLoad = useRef(true);
@@ -70,16 +69,27 @@ export default function KitchenDisplay() {
   }, [fetchOrders]);
 
   useEffect(() => {
-    const interval = setInterval(() => fetchOrders(), 8000);
-    return () => clearInterval(interval);
+    const interval = setInterval(() => {
+      if (document.visibilityState === "visible") {
+        void fetchOrders();
+      }
+    }, 8000);
+    const onVisible = () => {
+      if (document.visibilityState === "visible") {
+        void fetchOrders();
+      }
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
   }, [fetchOrders]);
 
-  useEffect(() => {
-    const clock = setInterval(() => setCurrentTime(new Date()), 1000);
-    return () => clearInterval(clock);
-  }, []);
-
   const updateStatus = async (id: string, status: OrderStatus) => {
+    const prevOrders = orders;
+    setOrders((curr) => curr.map((o) => (o.id === id ? { ...o, status } : o)));
+
     try {
       const res = await fetch(`/api/orders/${id}`, {
         method: "PATCH",
@@ -87,17 +97,16 @@ export default function KitchenDisplay() {
         body: JSON.stringify({ status })
       });
       if (res.ok) {
-        await fetchOrders();
+        const updated = await res.json();
+        setOrders((curr) => curr.map((o) => (o.id === updated.id ? updated : o)));
       } else {
+        setOrders(prevOrders);
         alert("Unable to update order");
       }
     } catch {
+      setOrders(prevOrders);
       alert("Network error. Try again.");
     }
-  };
-
-  const getMinutesElapsed = (dateString: string) => {
-    return Math.floor((currentTime.getTime() - new Date(dateString).getTime()) / 60000);
   };
 
   const activeOrders = orders.filter(o => ["NEW", "PENDING", "CONFIRMED", "PREPARING", "READY"].includes(o.status.toUpperCase()));
@@ -121,12 +130,7 @@ export default function KitchenDisplay() {
         </div>
 
         <div className="flex items-center gap-6">
-          <div className="hidden sm:flex items-center gap-2 px-4 py-2 bg-background rounded-xl border border-border">
-            <Clock className="w-4 h-4 text-primary" />
-            <span suppressHydrationWarning className="text-sm font-mono font-bold text-foreground">
-              {currentTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-            </span>
-          </div>
+          <KitchenClock />
 
           <button
             onClick={() => setSoundEnabled(!soundEnabled)}
@@ -162,7 +166,6 @@ export default function KitchenDisplay() {
                 <KDSOrderCard 
                   key={order.id} 
                   order={order} 
-                  elapsed={getMinutesElapsed(order.createdAt)} 
                   actionLabel="Accept & Prepare"
                   actionClass="bg-blue-600 text-white hover:bg-blue-700"
                   onAction={() => updateStatus(order.id, "PREPARING")}
@@ -176,7 +179,6 @@ export default function KitchenDisplay() {
                 <KDSOrderCard 
                   key={order.id} 
                   order={order} 
-                  elapsed={getMinutesElapsed(order.createdAt)} 
                   actionLabel="Mark Ready"
                   actionClass="bg-primary text-primary-foreground hover:bg-primary/90"
                   onAction={() => updateStatus(order.id, "READY")}
@@ -190,7 +192,6 @@ export default function KitchenDisplay() {
                 <KDSOrderCard 
                   key={order.id} 
                   order={order} 
-                  elapsed={getMinutesElapsed(order.createdAt)} 
                   actionLabel="Complete (Served)"
                   actionClass="bg-secondary text-foreground hover:bg-secondary/70 border border-border"
                   onAction={() => updateStatus(order.id, "SERVED")}
@@ -200,6 +201,22 @@ export default function KitchenDisplay() {
           </div>
         )}
       </main>
+    </div>
+  );
+}
+
+function KitchenClock() {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const id = setInterval(() => setNow(new Date()), 30000);
+    return () => clearInterval(id);
+  }, []);
+  return (
+    <div className="hidden sm:flex items-center gap-2 px-4 py-2 bg-background rounded-xl border border-border">
+      <Clock className="w-4 h-4 text-primary" />
+      <span suppressHydrationWarning className="text-sm font-mono font-bold text-foreground">
+        {now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+      </span>
     </div>
   );
 }
@@ -220,7 +237,16 @@ function KDSColumn({ title, count, color, children }: { title: string, count: nu
   );
 }
 
-function KDSOrderCard({ order, elapsed, actionLabel, actionClass, onAction }: { order: OrderRecord, elapsed: number, actionLabel: string, actionClass: string, onAction: () => void }) {
+function KDSOrderCard({ order, actionLabel, actionClass, onAction }: { order: OrderRecord, actionLabel: string, actionClass: string, onAction: () => void }) {
+  const [elapsed, setElapsed] = useState(() =>
+    Math.floor((Date.now() - new Date(order.createdAt).getTime()) / 60000)
+  );
+  useEffect(() => {
+    const update = () => setElapsed(Math.floor((Date.now() - new Date(order.createdAt).getTime()) / 60000));
+    update();
+    const id = setInterval(update, 30000);
+    return () => clearInterval(id);
+  }, [order.createdAt]);
   const isUrgent = elapsed >= 15;
   const tableText = order.tableNumber ? `Table ${order.tableNumber}` : "Takeaway";
 

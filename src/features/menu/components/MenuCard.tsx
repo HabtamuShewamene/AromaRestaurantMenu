@@ -7,6 +7,7 @@ import { useState, useRef, useCallback } from "react";
 import { MenuItemRecord } from "@/shared/types/app";
 import { useCart } from "@/components/providers/CartProvider";
 import { useLanguage } from "@/components/providers/LanguageProvider";
+import { isDirectCdnImage, optimizeImageUrl } from "@/shared/utils/optimizeImageUrl";
 
 type MenuCardProps = {
   item: MenuItemRecord & { averageRating?: number; totalReviews?: number };
@@ -66,11 +67,14 @@ export default function MenuCard({ item, onViewDetails, index = 0 }: MenuCardPro
     setTimeout(() => setJustAdded(false), 1500);
   };
 
+  const imageUrl = optimizeImageUrl(item.image, 700);
+  const directCdn = isDirectCdnImage(imageUrl);
+
   return (
     <motion.article
-      initial={{ opacity: 0, y: 24 }}
+      initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4, delay: index * 0.05, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 0.2 }}
       whileHover={{ y: -3 }}
       onClick={() => onViewDetails?.(item)}
       onMouseEnter={handleMouseEnter}
@@ -79,9 +83,12 @@ export default function MenuCard({ item, onViewDetails, index = 0 }: MenuCardPro
     >
       <div className="relative h-32 sm:h-44 md:h-48 overflow-hidden rounded-t-2xl sm:rounded-t-[1.75rem]">
         <Image
-          src={item.image || "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=800&q=80"}
+          src={imageUrl}
           alt={itemName}
           fill
+          unoptimized={directCdn}
+          priority={index < 4}
+          loading={index < 4 ? "eager" : "lazy"}
           sizes="(max-width: 768px) 50vw, 33vw"
           className="object-cover transition-transform duration-700 group-hover:scale-105"
           style={{ opacity: showVideo && videoLoaded ? 0 : 1, transition: "opacity 0.4s ease" }}

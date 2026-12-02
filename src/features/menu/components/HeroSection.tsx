@@ -57,21 +57,27 @@ export default function HeroSection({ mode = "compact", ctaHref }: HeroSectionPr
     <section
       className="relative mt-20 w-full overflow-hidden rounded-b-[2rem] sm:rounded-b-[2.5rem] h-[38vh] min-h-[260px] sm:min-h-[320px] max-h-[400px] shadow-md"
     >
-      {/* Background Image Slider */}
+      {/* Background Image Slider - render active and upcoming slide only */}
       <div className="absolute inset-0 bg-black">
-        {HERO_IMAGES.map((src, index) => (
-          <Image
-            key={src}
-            src={src}
-            alt={`${restaurant.name} Atmosphere ${index + 1}`}
-            fill
-            priority={index === 0}
-            className={`object-cover transition-opacity duration-[1500ms] ease-in-out ${
-              index === currentImageIndex ? "opacity-100 scale-105" : "opacity-0 scale-100"
-            }`}
-            sizes="100vw"
-          />
-        ))}
+        {HERO_IMAGES.map((src, index) => {
+          const nextIndex = (currentImageIndex + 1) % HERO_IMAGES.length;
+          if (index !== currentImageIndex && index !== nextIndex) {
+            return null;
+          }
+          return (
+            <Image
+              key={src}
+              src={src}
+              alt={`${restaurant.name} Atmosphere ${index + 1}`}
+              fill
+              priority={index === 0}
+              className={`object-cover transition-opacity duration-[1200ms] ease-in-out ${
+                index === currentImageIndex ? "opacity-100 scale-105" : "opacity-0 scale-100"
+              }`}
+              sizes="100vw"
+            />
+          );
+        })}
       </div>
 
       {/* Balanced dark scrim for photography legibility in both Light and Dark mode */}
@@ -90,9 +96,9 @@ export default function HeroSection({ mode = "compact", ctaHref }: HeroSectionPr
         
         {/* Logo and Name */}
         <motion.div
-          initial={{ opacity: 0, y: -15 }}
+          initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, ease: "easeOut" }}
+          transition={{ duration: 0.3, ease: "easeOut" }}
           className="flex flex-col items-center mb-3 sm:mb-4"
         >
           <p className={`text-[10px] sm:text-xs uppercase tracking-[0.3em] text-[#A3E635] font-semibold mb-1 drop-shadow-sm ${locale === "am" ? "font-amharic tracking-normal" : ""}`}>
@@ -105,9 +111,9 @@ export default function HeroSection({ mode = "compact", ctaHref }: HeroSectionPr
 
         {/* CTA */}
         <motion.div
-          initial={{ opacity: 0, y: 15 }}
+          initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.4 }}
+          transition={{ duration: 0.3 }}
           className="flex items-center gap-4"
         >
           {ctaHref ? (

@@ -45,9 +45,15 @@ export default function OrderStatusView({ initialOrder }: { initialOrder: OrderR
   const [isRefreshing, setIsRefreshing] = useState(false);
   const { locale, t } = useLanguage();
 
-  // Poll order status every 5 seconds
+  // Poll order status every 5 seconds while active & visible
   useEffect(() => {
-    const interval = setInterval(async () => {
+    const upperStatus = order.status.toUpperCase();
+    if (upperStatus === "COMPLETED" || upperStatus === "CANCELLED") {
+      return;
+    }
+
+    const syncOrder = async () => {
+      if (document.visibilityState !== "visible") return;
       try {
         setIsRefreshing(true);
         const res = await fetch(`/api/orders/${order.id}`);
@@ -62,10 +68,23 @@ export default function OrderStatusView({ initialOrder }: { initialOrder: OrderR
       } finally {
         setIsRefreshing(false);
       }
-    }, 5000);
+    };
 
-    return () => clearInterval(interval);
-  }, [order.id]);
+    const interval = setInterval(() => {
+      void syncOrder();
+    }, 5000);
+    const onVisible = () => {
+      if (document.visibilityState === "visible") {
+        void syncOrder();
+      }
+    };
+    document.addEventListener("visibilitychange", onVisible);
+
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [order.id, order.status]);
 
   const isCancelled = order.status.toUpperCase() === "CANCELLED";
   const currentStageIdx = getStageIndex(order.status);

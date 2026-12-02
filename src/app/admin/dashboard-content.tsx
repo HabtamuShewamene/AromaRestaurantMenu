@@ -14,23 +14,30 @@ export default function AdminDashboardContent() {
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [resolvingId, setResolvingId] = useState<string | null>(null);
 
-  const fetchDashboardData = useCallback(async () => {
+  const fetchDashboardData = useCallback(async (includeMenu = false) => {
     try {
-      const [ordersRes, menuRes, waiterRes] = await Promise.all([
+      const requests: Promise<Response>[] = [
         fetch("/api/orders"),
-        fetch("/api/menu"),
         fetch("/api/waiter"),
-      ]);
+      ];
+      if (includeMenu) {
+        requests.push(fetch("/api/menu"));
+      }
 
-      const [ordersData, menuData, waiterData] = await Promise.all([
+      const responses = await Promise.all(requests);
+      const [ordersRes, waiterRes, menuRes] = responses;
+
+      const [ordersData, waiterData, menuData] = await Promise.all([
         ordersRes.json().catch(() => []),
-        menuRes.json().catch(() => []),
         waiterRes.json().catch(() => []),
+        menuRes ? menuRes.json().catch(() => null) : Promise.resolve(null),
       ]);
 
       setOrders(Array.isArray(ordersData) ? ordersData : []);
-      setMenuItems(Array.isArray(menuData) ? menuData : []);
       setWaiterRequests(Array.isArray(waiterData) ? waiterData : []);
+      if (Array.isArray(menuData)) {
+        setMenuItems(menuData);
+      }
     } catch (err) {
       console.error("Dashboard data fetch error:", err);
     }
@@ -43,21 +50,34 @@ export default function AdminDashboardContent() {
     let isMounted = true;
     const init = async () => {
       setIsLoading(true);
-      await fetchDashboardData();
+      await fetchDashboardData(true);
       if (isMounted) setIsLoading(false);
     };
     void init();
     return () => { isMounted = false; };
   }, [fetchDashboardData]);
 
-  // Periodic polling every 12s
+  // Periodic polling every 12s only when tab is visible
   useEffect(() => {
-    const interval = setInterval(async () => {
+    const runRefresh = async () => {
+      if (document.visibilityState !== "visible") return;
       setIsRefreshing(true);
-      await fetchDashboardData();
+      await fetchDashboardData(false);
       setIsRefreshing(false);
+    };
+    const interval = setInterval(() => {
+      void runRefresh();
     }, 12000);
-    return () => clearInterval(interval);
+    const onVisible = () => {
+      if (document.visibilityState === "visible") {
+        void runRefresh();
+      }
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
   }, [fetchDashboardData]);
 
   const handleResolveWaiter = async (id: string) => {
@@ -154,7 +174,7 @@ export default function AdminDashboardContent() {
           <button
             onClick={() => {
               setIsRefreshing(true);
-              fetchDashboardData().finally(() => setIsRefreshing(false));
+              fetchDashboardData(true).finally(() => setIsRefreshing(false));
             }}
             className="p-2.5 rounded-xl bg-secondary border border-border text-muted-foreground hover:text-foreground hover:bg-secondary/70 transition-colors cursor-pointer"
             title="Refresh Dashboard"

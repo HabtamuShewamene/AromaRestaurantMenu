@@ -7,9 +7,13 @@ const connectionString = process.env.DATABASE_URL || process.env.DIRECT_URL || "
 const prismaClientSingleton = () => {
   // pg-connection-string overrides custom ssl config if sslmode is in the URL
   const poolUrl = connectionString.replace(/([?&])sslmode=require/, '');
-  const pool = new Pool({ 
+  const pool = new Pool({
     connectionString: poolUrl,
-    ssl: { rejectUnauthorized: false }
+    ssl: { rejectUnauthorized: false },
+    max: 5,
+    idleTimeoutMillis: 20_000,
+    connectionTimeoutMillis: 10_000,
+    allowExitOnIdle: true,
   });
   const adapter = new PrismaPg(pool);
   return new PrismaClient({ adapter });
@@ -25,4 +29,4 @@ const prisma = globalForPrisma.prisma ?? prismaClientSingleton();
 
 export default prisma;
 
-if (process.env.NODE_ENV !== 'production') globalForPrisma.prisma = prisma;
+globalForPrisma.prisma = prisma;

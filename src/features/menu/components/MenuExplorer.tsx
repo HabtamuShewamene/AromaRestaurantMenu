@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useMemo, useState, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Sparkles } from "lucide-react";
 import FilterBar from "@/features/menu/components/FilterBar";
@@ -31,17 +31,23 @@ function SkeletonCard() {
 }
 
 
+type ExplorerItem = MenuItemRecord & { averageRating?: number; totalReviews?: number };
+
 // ─── Main MenuExplorer ────────────────────────────────────────────
 export default function MenuExplorer({
   showHero = false,
   showHeader = false,
+  initialItems = null,
+  initialCategories = null,
 }: {
   showHero?: boolean;
   showHeader?: boolean;
+  initialItems?: ExplorerItem[] | null;
+  initialCategories?: CategoryRecord[] | null;
 }) {
-
-  const [items, setItems] = useState<MenuItemRecord[]>([]);
-  const [categories, setCategories] = useState<CategoryRecord[]>([]);
+  const hasInitialData = initialItems !== null && initialCategories !== null;
+  const [items, setItems] = useState<ExplorerItem[]>(initialItems ?? []);
+  const [categories, setCategories] = useState<CategoryRecord[]>(initialCategories ?? []);
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState("All");
 
@@ -52,7 +58,7 @@ export default function MenuExplorer({
     }
   }, []);
   const [message, setMessage] = useState("");
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(!hasInitialData);
   const [selectedItem, setSelectedItem] = useState<MenuItemRecord | null>(null);
   
   const { locale, t } = useLanguage();
@@ -70,8 +76,10 @@ export default function MenuExplorer({
   const filterRef = useRef<HTMLDivElement>(null);
   const [filterSticky, setFilterSticky] = useState(false);
 
-  // ── Load data ──
+  // ── Load data (only if not pre-rendered from server) ──
   useEffect(() => {
+    if (hasInitialData) return;
+
     const loadData = async () => {
       setIsLoading(true);
       try {
@@ -95,7 +103,7 @@ export default function MenuExplorer({
     };
     void loadData();
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [hasInitialData]);
 
 
   // ── Sticky filter detection ──
@@ -114,39 +122,57 @@ export default function MenuExplorer({
     return locale === "am" && cat.nameAm ? cat.nameAm : cat.name;
   };
 
-  // ── Filtering ──
-  const filteredItems = items.filter((item) => {
-    const catNameEN = typeof item.category === "string" ? item.category : item.category.name;
-    const catNameLocal = getCatName(item.category);
-    
-    const matchesCat = activeCategory === "All" || catNameEN === activeCategory || catNameLocal === activeCategory;
-    
+  // ── Filtering & Memoization ──
+  const filteredItems = useMemo(() => {
     const q = search.trim().toLowerCase();
-    
-    const itemNameLocal = locale === "am" && item.nameAm ? item.nameAm : item.name;
-    const itemDescLocal = locale === "am" && item.descriptionAm ? item.descriptionAm : (item.description || "");
+    const minP = filters.minPrice ? parseFloat(filters.minPrice) : null;
+    const maxP = filters.maxPrice ? parseFloat(filters.maxPrice) : null;
 
-    const matchesSearch =
-      q.length === 0 ||
-      item.name.toLowerCase().includes(q) ||
-      itemNameLocal.toLowerCase().includes(q) ||
-      itemDescLocal.toLowerCase().includes(q) ||
-      catNameLocal.toLowerCase().includes(q) ||
-      catNameEN.toLowerCase().includes(q);
+    return items.filter((item) => {
+      const catNameEN = typeof item.category === "string" ? item.category : item.category.name;
+      const catNameLocal =
+        typeof item.category === "string"
+          ? item.category
+          : locale === "am" && item.category.nameAm
+          ? item.category.nameAm
+          : item.category.name;
 
-    if (filters.vegetarian && !item.vegetarian) return false;
-    if (filters.vegan && !item.vegan) return false;
-    if (filters.spicy && !item.spicy) return false;
-    if (filters.sugarFree && !item.sugarFree) return false;
-    
-    if (filters.minPrice && item.price < parseFloat(filters.minPrice)) return false;
-    if (filters.maxPrice && item.price > parseFloat(filters.maxPrice)) return false;
+      const matchesCat =
+        activeCategory === "All" ||
+        catNameEN === activeCategory ||
+        catNameLocal === activeCategory;
 
-    return matchesCat && matchesSearch;
-  });
+      if (!matchesCat) return false;
+
+      if (q.length > 0) {
+        const itemNameLocal = locale === "am" && item.nameAm ? item.nameAm : item.name;
+        const itemDescLocal =
+          locale === "am" && item.descriptionAm ? item.descriptionAm : item.description || "";
+        const matchesSearch =
+          item.name.toLowerCase().includes(q) ||
+          itemNameLocal.toLowerCase().includes(q) ||
+          itemDescLocal.toLowerCase().includes(q) ||
+          catNameLocal.toLowerCase().includes(q) ||
+          catNameEN.toLowerCase().includes(q);
+        if (!matchesSearch) return false;
+      }
+
+      if (filters.vegetarian && !item.vegetarian) return false;
+      if (filters.vegan && !item.vegan) return false;
+      if (filters.spicy && !item.spicy) return false;
+      if (filters.sugarFree && !item.sugarFree) return false;
+      if (minP !== null && !isNaN(minP) && item.price < minP) return false;
+      if (maxP !== null && !isNaN(maxP) && item.price > maxP) return false;
+
+      return true;
+    });
+  }, [items, activeCategory, search, locale, filters]);
 
   const allLabel = t("menu.all_categories");
-  const filterCategories = [allLabel, ...categories.map((c) => getCatName(c))];
+  const filterCategories = useMemo(
+    () => [allLabel, ...categories.map((c) => (locale === "am" && c.nameAm ? c.nameAm : c.name))],
+    [allLabel, categories, locale]
+  );
   const matchedActiveCat = categories.find((c) => c.name === activeCategory);
   const displayActiveCategory =
     activeCategory === "All"
@@ -155,18 +181,29 @@ export default function MenuExplorer({
       ? getCatName(matchedActiveCat)
       : activeCategory;
 
-  // Group filtered items by category for section headers
-  const groupedItems: Record<string, MenuItemRecord[]> = {};
-  filteredItems.forEach((item) => {
-    const catName = getCatName(item.category);
-    if (!groupedItems[catName]) groupedItems[catName] = [];
-    groupedItems[catName].push(item);
-  });
+  const groupedItems = useMemo(() => {
+    const grouped: Record<string, ExplorerItem[]> = {};
+    for (const item of filteredItems) {
+      const catName =
+        typeof item.category === "string"
+          ? item.category
+          : locale === "am" && item.category.nameAm
+          ? item.category.nameAm
+          : item.category.name;
+      if (!grouped[catName]) grouped[catName] = [];
+      grouped[catName].push(item);
+    }
+    return grouped;
+  }, [filteredItems, locale]);
 
-  const popularSearches = [...items]
-    .sort((a, b) => (b.viewCount || 0) - (a.viewCount || 0))
-    .slice(0, 5)
-    .map((item) => locale === "am" && item.nameAm ? item.nameAm : item.name);
+  const popularSearches = useMemo(
+    () =>
+      [...items]
+        .sort((a, b) => (b.viewCount || 0) - (a.viewCount || 0))
+        .slice(0, 5)
+        .map((item) => (locale === "am" && item.nameAm ? item.nameAm : item.name)),
+    [items, locale]
+  );
 
   return (
     <div id="menu-explorer" className="relative min-h-screen bg-background">

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, Clock, MapPin, QrCode, UtensilsCrossed } from "lucide-react";
@@ -9,15 +9,29 @@ import { useLanguage } from "@/components/providers/LanguageProvider";
 import MenuCard from "@/features/menu/components/MenuCard";
 import MenuItemDetail from "@/features/menu/components/MenuItemDetail";
 import BottomNavigation from "@/features/menu/components/BottomNavigation";
+import { optimizeImageUrl } from "@/shared/utils/optimizeImageUrl";
 
-export default function HomeShowcase() {
+type ShowcaseItem = MenuItemRecord & { averageRating?: number; totalReviews?: number };
+
+type HomeShowcaseProps = {
+  initialItems?: ShowcaseItem[] | null;
+  initialCategories?: CategoryRecord[] | null;
+};
+
+export default function HomeShowcase({
+  initialItems = null,
+  initialCategories = null,
+}: HomeShowcaseProps) {
   const { locale, t } = useLanguage();
-  const [items, setItems] = useState<MenuItemRecord[]>([]);
-  const [categories, setCategories] = useState<CategoryRecord[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const hasInitialData = initialItems !== null && initialCategories !== null;
+  const [items, setItems] = useState<ShowcaseItem[]>(initialItems ?? []);
+  const [categories, setCategories] = useState<CategoryRecord[]>(initialCategories ?? []);
+  const [isLoading, setIsLoading] = useState(!hasInitialData);
   const [selectedItem, setSelectedItem] = useState<MenuItemRecord | null>(null);
 
   useEffect(() => {
+    if (hasInitialData) return;
+
     const loadShowcase = async () => {
       setIsLoading(true);
       try {
@@ -39,19 +53,32 @@ export default function HomeShowcase() {
       }
     };
     void loadShowcase();
-  }, []);
+  }, [hasInitialData]);
 
-  const availableItems = items.filter((item) => item.isAvailable);
-  const featuredCandidates = availableItems.filter((item) => item.isFeatured);
-  const chefPicks = (featuredCandidates.length > 0 ? featuredCandidates : availableItems).slice(0, 4);
+  const chefPicks = useMemo(() => {
+    const availableItems = items.filter((item) => item.isAvailable);
+    const featuredCandidates = availableItems.filter((item) => item.isFeatured);
+    return (featuredCandidates.length > 0 ? featuredCandidates : availableItems).slice(0, 4);
+  }, [items]);
 
-  const activeCategories = categories.filter((c) => c.status !== false);
+  const activeCategories = useMemo(
+    () => categories.filter((c) => c.status !== false),
+    [categories]
+  );
 
-  const getCategoryDishCount = (catName: string) =>
-    items.filter((item) => {
+  const categoryCountMap = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const item of items) {
       const itemCat = typeof item.category === "string" ? item.category : item.category?.name;
-      return itemCat === catName;
-    }).length;
+      if (itemCat) {
+        counts.set(itemCat, (counts.get(itemCat) || 0) + 1);
+      }
+    }
+    return counts;
+  }, [items]);
+
+  const getCategoryDishCount = (cat: CategoryRecord) =>
+    cat.itemCount ?? cat._count?.menuItems ?? categoryCountMap.get(cat.name) ?? 0;
 
   return (
     <div className={`bg-background ${locale === "am" ? "font-amharic" : ""}`}>
@@ -127,7 +154,7 @@ export default function HomeShowcase() {
 
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
               {activeCategories.map((cat) => {
-                const count = getCategoryDishCount(cat.name);
+                const count = getCategoryDishCount(cat);
                 const label = locale === "am" && cat.nameAm ? cat.nameAm : cat.name;
 
                 return (
@@ -139,7 +166,7 @@ export default function HomeShowcase() {
                     <div className="relative h-28 sm:h-36 w-full bg-secondary overflow-hidden">
                       {cat.image ? (
                         <Image
-                          src={cat.image}
+                          src={optimizeImageUrl(cat.image, 600)}
                           alt={label}
                           fill
                           unoptimized

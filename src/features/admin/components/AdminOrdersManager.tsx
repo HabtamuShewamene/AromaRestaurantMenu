@@ -85,15 +85,33 @@ export default function AdminOrdersManager() {
   }, [fetchOrders]);
 
   useEffect(() => {
-    const interval = setInterval(async () => {
+    const runRefresh = async () => {
+      if (document.visibilityState !== "visible") return;
       setIsRefreshing(true);
       await fetchOrders();
       setIsRefreshing(false);
+    };
+    const interval = setInterval(() => {
+      void runRefresh();
     }, 10000);
-    return () => clearInterval(interval);
+    const onVisible = () => {
+      if (document.visibilityState === "visible") {
+        void runRefresh();
+      }
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
   }, [fetchOrders]);
 
   const updateStatus = async (id: string, status: OrderStatus) => {
+    const prevOrders = orders;
+    setOrders((currentOrders) =>
+      currentOrders.map((order) => (order.id === id ? { ...order, status } : order))
+    );
+
     try {
       const response = await fetch(`/api/orders/${id}`, {
         method: "PATCH",
@@ -103,6 +121,7 @@ export default function AdminOrdersManager() {
       const data = await response.json();
 
       if (!response.ok) {
+        setOrders(prevOrders);
         setMessage(data.message ?? "Unable to update order status.");
         return;
       }
@@ -113,6 +132,7 @@ export default function AdminOrdersManager() {
       setMessage(`Order #${id.slice(0, 6).toUpperCase()} updated to ${status}.`);
       setTimeout(() => setMessage(""), 3000);
     } catch (err) {
+      setOrders(prevOrders);
       setMessage(err instanceof Error ? err.message : "Failed to update order");
     }
   };

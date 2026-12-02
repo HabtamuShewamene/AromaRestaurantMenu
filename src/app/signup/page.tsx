@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
-import { signIn } from "next-auth/react";
-import { ArrowRight } from "lucide-react";
+import { useEffect, useState } from "react";
+import { getCsrfToken, signIn } from "next-auth/react";
+import { ArrowRight, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLanguage } from "@/components/providers/LanguageProvider";
@@ -16,16 +16,25 @@ export default function SignupPage() {
   const router = useRouter();
   const { locale, t } = useLanguage();
 
+  useEffect(() => {
+    void getCsrfToken();
+    router.prefetch("/");
+    router.prefetch("/menu");
+  }, [router]);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isLoading) return;
     setError("");
     setIsLoading(true);
+
+    const normalizedEmail = email.trim().toLowerCase();
 
     try {
       const res = await fetch("/api/auth/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, password }),
+        body: JSON.stringify({ name: name.trim(), email: normalizedEmail, password }),
       });
 
       const data = await res.json();
@@ -35,7 +44,7 @@ export default function SignupPage() {
       }
 
       const signInResult = await signIn("credentials", {
-        email,
+        email: normalizedEmail,
         password,
         redirect: false,
       });
@@ -47,7 +56,6 @@ export default function SignupPage() {
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong");
-    } finally {
       setIsLoading(false);
     }
   };
@@ -123,9 +131,18 @@ export default function SignupPage() {
             <button
               type="submit"
               disabled={isLoading}
-              className="flex w-full items-center justify-center gap-2 rounded-2xl bg-primary py-4 text-lg font-bold text-primary-foreground transition-all hover:scale-[1.02] hover:bg-primary/90 active:scale-[0.98] disabled:opacity-50 cursor-pointer"
+              className="flex w-full items-center justify-center gap-2 rounded-2xl bg-primary py-4 text-lg font-bold text-primary-foreground transition-all hover:scale-[1.02] hover:bg-primary/90 active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
             >
-              {isLoading ? "..." : t("auth.create_account")} <ArrowRight className="h-5 w-5" />
+              {isLoading ? (
+                <>
+                  <Loader2 className="h-5 w-5 animate-spin" />
+                  <span>{t("auth.create_account")}...</span>
+                </>
+              ) : (
+                <>
+                  {t("auth.create_account")} <ArrowRight className="h-5 w-5" />
+                </>
+              )}
             </button>
           </form>
 

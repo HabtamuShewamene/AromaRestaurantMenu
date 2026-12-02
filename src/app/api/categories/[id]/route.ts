@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/server/db/prisma";
 import { isAdminRequest } from "@/server/auth/session";
 import { slugify } from "@/shared/utils/slugify";
+import { resolveCategoryAm } from "@/shared/i18n/aroma-catalog-am";
+import { revalidateCatalog } from "@/server/services/catalog-cache";
 
 type RouteContext = {
   params: Promise<{ id: string }>;
@@ -28,14 +30,22 @@ export async function PUT(request: NextRequest, context: RouteContext) {
         status: body.status ?? true,
         orderIndex: body.orderIndex ?? 0,
       },
-      include: { menuItems: true },
+      include: {
+        _count: { select: { menuItems: true } },
+      },
     });
 
     if (!category) {
       return NextResponse.json({ message: "Category not found" }, { status: 404 });
     }
 
-    return NextResponse.json(category);
+    revalidateCatalog();
+
+    return NextResponse.json({
+      ...category,
+      ...resolveCategoryAm(category),
+      itemCount: category._count.menuItems,
+    });
   } catch {
     return NextResponse.json({ message: "Failed to update category" }, { status: 500 });
   }
@@ -65,6 +75,8 @@ export async function DELETE(_request: NextRequest, context: RouteContext) {
     if (!category) {
       return NextResponse.json({ message: "Category not found" }, { status: 404 });
     }
+
+    revalidateCatalog();
 
     return NextResponse.json({ message: "Category deleted" });
   } catch {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import MenuForm from "@/features/admin/components/MenuForm";
 import MenuItemCard from "@/features/admin/components/MenuItemCard";
 import FilterBar from "@/features/menu/components/FilterBar";
@@ -23,8 +23,8 @@ export default function AdminMenuManager() {
 
   const fetchData = async () => {
     const [menuResponse, categoriesResponse, inventoryResponse] = await Promise.all([
-      fetch("/api/menu"),
-      fetch("/api/categories"),
+      fetch("/api/menu?fresh=1"),
+      fetch("/api/categories?fresh=1"),
       fetch("/api/admin/inventory"),
     ]);
     const [menuData, categoriesData, inventoryData] = await Promise.all([
@@ -53,15 +53,6 @@ export default function AdminMenuManager() {
     return () => { isMounted = false; };
   }, []);
 
-  const loadData = async () => {
-    setIsLoading(true);
-    const { menuData, categoriesData, inventoryData } = await fetchData();
-    setItems(Array.isArray(menuData) ? menuData : []);
-    setCategories(Array.isArray(categoriesData) ? categoriesData : []);
-    setIngredients(Array.isArray(inventoryData) ? inventoryData : []);
-    setIsLoading(false);
-  };
-
   const saveItem = async (payload: {
     name: string;
     price: number;
@@ -72,8 +63,9 @@ export default function AdminMenuManager() {
     isAvailable: boolean;
     recipe?: any[];
   }) => {
-    const response = await fetch(editingItem ? `/api/menu/${editingItem.id}` : "/api/menu", {
-      method: editingItem ? "PUT" : "POST",
+    const isEdit = Boolean(editingItem);
+    const response = await fetch(isEdit ? `/api/menu/${editingItem!.id}` : "/api/menu", {
+      method: isEdit ? "PUT" : "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
     });
@@ -83,34 +75,56 @@ export default function AdminMenuManager() {
       throw new Error(data.message ?? "Unable to save menu item.");
     }
 
+    setItems((prev) =>
+      isEdit ? prev.map((it) => (it.id === data.id ? data : it)) : [data, ...prev]
+    );
+
+    if (
+      data?.category &&
+      typeof data.category === "object" &&
+      !categories.some((c) => c.id === data.category.id)
+    ) {
+      setCategories((prev) => [...prev, data.category]);
+    }
+
     closeForm();
-    await loadData();
   };
 
   const deleteItem = async (id: string) => {
+    const prevItems = items;
+    setItems((curr) => curr.filter((it) => it.id !== id));
+
     const response = await fetch(`/api/menu/${id}`, { method: "DELETE" });
     if (!response.ok) {
+      setItems(prevItems);
       const data = await response.json();
       alert(data.message ?? "Unable to delete item.");
-      return;
     }
-    await loadData();
   };
 
   const toggleAvailability = async (item: MenuItemRecord) => {
+    const nextAvailable = !item.isAvailable;
+    setItems((curr) =>
+      curr.map((it) => (it.id === item.id ? { ...it, isAvailable: nextAvailable } : it))
+    );
+
     const response = await fetch(`/api/menu/${item.id}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ isAvailable: !item.isAvailable }),
+      body: JSON.stringify({ isAvailable: nextAvailable }),
     });
 
     if (!response.ok) {
+      setItems((curr) =>
+        curr.map((it) => (it.id === item.id ? { ...it, isAvailable: item.isAvailable } : it))
+      );
       const data = await response.json();
       alert(data.message ?? "Unable to change availability.");
       return;
     }
 
-    await loadData();
+    const updated = await response.json();
+    setItems((curr) => curr.map((it) => (it.id === updated.id ? updated : it)));
   };
 
   const openNewForm = () => {
@@ -138,20 +152,25 @@ export default function AdminMenuManager() {
     return () => { document.body.style.overflow = "unset"; };
   }, [isFormOpen]);
 
-  const filteredItems = items.filter((item) => {
-    const categoryName = typeof item.category === "string" ? item.category : item.category?.name || "Uncategorized";
-    const matchesCategory = activeCategory === "All" || categoryName === activeCategory;
+  const filteredItems = useMemo(() => {
     const query = search.trim().toLowerCase();
-    const matchesSearch =
-      query.length === 0 ||
-      item.name.toLowerCase().includes(query) ||
-      (item.description ? item.description.toLowerCase().includes(query) : false) ||
-      categoryName.toLowerCase().includes(query);
+    return items.filter((item) => {
+      const categoryName = typeof item.category === "string" ? item.category : item.category?.name || "Uncategorized";
+      const matchesCategory = activeCategory === "All" || categoryName === activeCategory;
+      const matchesSearch =
+        query.length === 0 ||
+        item.name.toLowerCase().includes(query) ||
+        (item.description ? item.description.toLowerCase().includes(query) : false) ||
+        categoryName.toLowerCase().includes(query);
 
-    return matchesCategory && matchesSearch;
-  });
+      return matchesCategory && matchesSearch;
+    });
+  }, [items, activeCategory, search]);
 
-  const filterCategories = ["All", ...categories.map((category) => category.name)];
+  const filterCategories = useMemo(
+    () => ["All", ...categories.map((category) => category.name)],
+    [categories]
+  );
   const editingCategoryId =
     editingItem?.categoryId ||
     (typeof editingItem?.category === "object" && editingItem?.category ? editingItem.category.id : "") ||

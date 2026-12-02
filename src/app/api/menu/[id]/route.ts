@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/server/db/prisma";
 import { isAdminRequest } from "@/server/auth/session";
+import { resolveCategoryAm, resolveMenuItemAm } from "@/shared/i18n/aroma-catalog-am";
+import { revalidateCatalog } from "@/server/services/catalog-cache";
 
 type RouteContext = {
   params: Promise<{ id: string }>;
@@ -114,7 +116,15 @@ export async function PUT(request: NextRequest, context: RouteContext) {
       return NextResponse.json({ message: "Menu item not found" }, { status: 404 });
     }
 
-    return NextResponse.json(item);
+    revalidateCatalog();
+
+    const itemAm = resolveMenuItemAm(item);
+    const catAm = item.category ? resolveCategoryAm(item.category) : null;
+    return NextResponse.json({
+      ...item,
+      ...itemAm,
+      category: item.category ? { ...item.category, ...catAm } : item.category,
+    });
   } catch (error) {
     console.error("Failed to update menu item:", error);
     return NextResponse.json({ 
@@ -139,6 +149,8 @@ export async function DELETE(_request: NextRequest, context: RouteContext) {
     if (!item) {
       return NextResponse.json({ message: "Menu item not found" }, { status: 404 });
     }
+
+    revalidateCatalog();
 
     return NextResponse.json({ message: "Menu item deleted" });
   } catch {

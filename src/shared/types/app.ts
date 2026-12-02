@@ -8,6 +8,8 @@ export type CategoryRecord = {
   descriptionAm?: string | null;
   orderIndex: number;
   status: boolean;
+  itemCount?: number;
+  _count?: { menuItems: number };
 };
 
 

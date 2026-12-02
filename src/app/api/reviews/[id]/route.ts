@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/server/db/prisma";
 import { isAdminRequest } from "@/server/auth/session";
+import { revalidateCatalog } from "@/server/services/catalog-cache";
 
 type RouteContext = {
   params: Promise<{ id: string }>;
@@ -30,6 +31,8 @@ export async function PUT(request: NextRequest, context: RouteContext) {
       return NextResponse.json({ message: "Review not found" }, { status: 404 });
     }
 
+    revalidateCatalog();
+
     return NextResponse.json({
       message: isApproved ? "Review approved" : "Review rejected",
       review,
@@ -55,6 +58,8 @@ export async function DELETE(request: NextRequest, context: RouteContext) {
     if (!review) {
       return NextResponse.json({ message: "Review not found" }, { status: 404 });
     }
+
+    revalidateCatalog();
 
     return NextResponse.json({ message: "Review deleted" });
   } catch (error) {

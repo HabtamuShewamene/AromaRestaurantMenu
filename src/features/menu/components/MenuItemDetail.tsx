@@ -6,6 +6,7 @@ import Image from "next/image";
 import { MenuItemRecord } from "@/shared/types/app";
 import { useCart } from "@/components/providers/CartProvider";
 import { useLanguage } from "@/components/providers/LanguageProvider";
+import { isDirectCdnImage, optimizeImageUrl } from "@/shared/utils/optimizeImageUrl";
 
 type MenuItemDetailProps = {
   item: MenuItemRecord;
@@ -79,9 +80,10 @@ export default function MenuItemDetail({ item, onClose }: MenuItemDetailProps) {
         {/* Edge-to-edge Image Header */}
         <div className="relative h-48 sm:h-64 w-full flex-shrink-0">
           <Image
-            src={item.image || "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=800&q=80"}
+            src={optimizeImageUrl(item.image, 900)}
             alt={itemName}
             fill
+            unoptimized={isDirectCdnImage(item.image)}
             priority
             sizes="(max-width: 768px) 100vw, 800px"
             className="object-cover"

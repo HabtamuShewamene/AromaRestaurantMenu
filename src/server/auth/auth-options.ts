@@ -1,7 +1,7 @@
 import { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import prisma from "@/server/db/prisma";
-import bcrypt from "bcryptjs";
+import { verifyPassword } from "@/server/auth/password";
 
 type AppRole = "ADMIN" | "CUSTOMER" | "CLIENT";
 
@@ -16,13 +16,21 @@ export const authOptions: NextAuthOptions = {
       async authorize(credentials) {
         if (!credentials?.email || !credentials?.password) return null;
 
+        const normalizedEmail = credentials.email.toLowerCase().trim();
         const user = await prisma.user.findUnique({
-          where: { email: credentials.email }
+          where: { email: normalizedEmail },
+          select: {
+            id: true,
+            email: true,
+            name: true,
+            password: true,
+            role: true,
+          },
         });
         
         if (!user || !user.password) return null;
 
-        const isPasswordCorrect = await bcrypt.compare(credentials.password, user.password);
+        const isPasswordCorrect = await verifyPassword(credentials.password, user.password);
         if (!isPasswordCorrect) return null;
 
         return {

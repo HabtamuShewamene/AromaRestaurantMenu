@@ -36,21 +36,22 @@ export async function GET(request: NextRequest) {
       take: 5
     });
 
-    // Fetch names for top items
-    const topItemsWithNames = await Promise.all(
-      topItems.map(async (item) => {
-        const menuItem = await prisma.menuItem.findUnique({
-          where: { id: item.itemId },
-          select: { name: true }
-        });
-        return {
-          id: item.itemId,
-          name: menuItem?.name || "Unknown",
-          avgRating: item._avg.rating || 0,
-          count: item._count.rating
-        };
-      })
-    );
+    // Fetch names for top items in a single batch query
+    const topIds = topItems.map((item) => item.itemId);
+    const menuItems = topIds.length > 0
+      ? await prisma.menuItem.findMany({
+          where: { id: { in: topIds } },
+          select: { id: true, name: true },
+        })
+      : [];
+    const nameMap = new Map(menuItems.map((m) => [m.id, m.name]));
+
+    const topItemsWithNames = topItems.map((item) => ({
+      id: item.itemId,
+      name: nameMap.get(item.itemId) || "Unknown",
+      avgRating: item._avg.rating || 0,
+      count: item._count.rating,
+    }));
 
     return NextResponse.json({
       totalItems,

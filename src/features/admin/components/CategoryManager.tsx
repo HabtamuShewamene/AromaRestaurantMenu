@@ -2,12 +2,11 @@
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
-import { CategoryRecord, MenuItemRecord } from "@/shared/types/app";
+import { CategoryRecord } from "@/shared/types/app";
 import { Pencil, Trash2, Plus, X, Upload, CheckCircle2 } from "lucide-react";
 
 export default function CategoryManager() {
   const [categories, setCategories] = useState<CategoryRecord[]>([]);
-  const [menuItems, setMenuItems] = useState<MenuItemRecord[]>([]);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingCategory, setEditingCategory] = useState<CategoryRecord | null>(null);
 
@@ -26,22 +25,13 @@ export default function CategoryManager() {
   const [isUploading, setIsUploading] = useState(false);
   const [uploadError, setUploadError] = useState("");
 
-  const fetchData = async () => {
+  const fetchCategories = async () => {
     try {
-      const [categoriesResponse, menuResponse] = await Promise.all([
-        fetch("/api/categories"),
-        fetch("/api/menu"),
-      ]);
-      const [categoriesData, menuData] = await Promise.all([
-        categoriesResponse.json().catch(() => []),
-        menuResponse.json().catch(() => []),
-      ]);
-      return {
-        categoriesData: Array.isArray(categoriesData) ? categoriesData : [],
-        menuData: Array.isArray(menuData) ? menuData : [],
-      };
+      const categoriesResponse = await fetch("/api/categories?fresh=1");
+      const categoriesData = await categoriesResponse.json().catch(() => []);
+      return Array.isArray(categoriesData) ? categoriesData : [];
     } catch {
-      return { categoriesData: [], menuData: [] };
+      return [];
     }
   };
 
@@ -49,21 +39,14 @@ export default function CategoryManager() {
     let isMounted = true;
     const loadInitialData = async () => {
       setIsLoading(true);
-      const { categoriesData, menuData } = await fetchData();
+      const categoriesData = await fetchCategories();
       if (!isMounted) return;
       setCategories(categoriesData);
-      setMenuItems(menuData);
       setIsLoading(false);
     };
     void loadInitialData();
     return () => { isMounted = false; };
   }, []);
-
-  const loadData = async () => {
-    const { categoriesData, menuData } = await fetchData();
-    setCategories(categoriesData);
-    setMenuItems(menuData);
-  };
 
   const openNewForm = () => {
     setEditingCategory(null);
@@ -149,16 +132,19 @@ export default function CategoryManager() {
     };
 
     try {
-      const response = await fetch(editingCategory ? `/api/categories/${editingCategory.id}` : "/api/categories", {
-        method: editingCategory ? "PUT" : "POST",
+      const isEdit = Boolean(editingCategory);
+      const response = await fetch(isEdit ? `/api/categories/${editingCategory!.id}` : "/api/categories", {
+        method: isEdit ? "PUT" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.message ?? "Unable to save category.");
 
+      setCategories((prev) =>
+        isEdit ? prev.map((c) => (c.id === data.id ? data : c)) : [...prev, data]
+      );
       closeForm();
-      await loadData();
     } catch (err: any) {
       alert(err.message || "An error occurred.");
     } finally {
@@ -174,13 +160,15 @@ export default function CategoryManager() {
 
     if (!confirm(`Are you sure you want to delete the "${category.name}" category?`)) return;
 
+    const prevCategories = categories;
+    setCategories((curr) => curr.filter((c) => c.id !== category.id));
+
     const response = await fetch(`/api/categories/${category.id}`, { method: "DELETE" });
     if (!response.ok) {
+      setCategories(prevCategories);
       const data = await response.json();
       alert(data.message ?? "Unable to delete category.");
-      return;
     }
-    await loadData();
   };
 
   // Prevent background scrolling on mobile when form is open
@@ -239,10 +227,7 @@ export default function CategoryManager() {
       ) : (
         <div className="grid gap-3 sm:gap-5 grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 pb-10">
           {sortedCategories.map((category) => {
-            const usageCount = menuItems.filter((item) => {
-              const categoryName = typeof item.category === "string" ? item.category : item.category?.name;
-              return categoryName === category.name;
-            }).length;
+            const usageCount = category.itemCount ?? category._count?.menuItems ?? 0;
 
             return (
               <article key={category.id} className="bg-card rounded-3xl border border-border overflow-hidden flex flex-col justify-between transition-all hover:border-primary/40 hover:shadow-md relative">

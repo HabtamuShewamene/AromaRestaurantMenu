@@ -47,14 +47,27 @@ export default function TableManager() {
     return () => { isMounted = false; };
   }, [loadTables]);
 
-  // Periodic polling for real-time table sessions & waiter requests
+  // Periodic polling for real-time table sessions & waiter requests when visible
   useEffect(() => {
-    const timer = setInterval(async () => {
+    const runRefresh = async () => {
+      if (document.visibilityState !== "visible") return;
       setIsRefreshing(true);
       await loadTables();
       setIsRefreshing(false);
+    };
+    const timer = setInterval(() => {
+      void runRefresh();
     }, 10000);
-    return () => clearInterval(timer);
+    const onVisible = () => {
+      if (document.visibilityState === "visible") {
+        void runRefresh();
+      }
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
   }, [loadTables]);
 
   const openAddModal = () => {

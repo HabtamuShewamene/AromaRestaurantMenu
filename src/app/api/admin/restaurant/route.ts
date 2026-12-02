@@ -1,26 +1,24 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/server/db/prisma";
 import { isAdminRequest } from "@/server/auth/session";
+import {
+  fetchFreshRestaurant,
+  getCachedRestaurant,
+  revalidateRestaurantCache,
+} from "@/server/services/catalog-cache";
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
-    let restaurant = await prisma.restaurant.findFirst();
+    const fresh = request.nextUrl.searchParams.get("fresh") === "1";
+    const restaurant = fresh ? await fetchFreshRestaurant() : await getCachedRestaurant();
 
-    if (!restaurant) {
-      restaurant = await prisma.restaurant.create({
-        data: {
-          name: "Aroma Restaurant",
-          description: "Luxury dining experience with premium crafted dishes and authentic Ethiopian cuisine.",
-          phone: "+251 959 104 671",
-          email: "contact@aromarestaurant.com",
-          address: "Bole Medhanialem, Addis Ababa, Ethiopia",
-          openingTime: "08:00 AM",
-          closingTime: "11:00 PM",
-        },
-      });
-    }
-
-    return NextResponse.json(restaurant);
+    return NextResponse.json(restaurant, {
+      headers: {
+        "Cache-Control": fresh
+          ? "no-store"
+          : "public, s-maxage=120, stale-while-revalidate=600",
+      },
+    });
   } catch (error) {
     console.error("Failed to fetch restaurant settings:", error);
     return NextResponse.json(
@@ -72,6 +70,7 @@ export async function PUT(request: NextRequest) {
       });
     }
 
+    revalidateRestaurantCache();
     return NextResponse.json(restaurant);
   } catch (error) {
     console.error("Failed to update restaurant settings:", error);

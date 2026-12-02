@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
-import { signIn } from "next-auth/react";
-import { ArrowRight } from "lucide-react";
+import { useEffect, useState } from "react";
+import { getCsrfToken, getSession, signIn } from "next-auth/react";
+import { ArrowRight, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLanguage } from "@/components/providers/LanguageProvider";
@@ -11,23 +11,49 @@ export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
   const { locale, t } = useLanguage();
 
+  useEffect(() => {
+    void getCsrfToken();
+    router.prefetch("/");
+    router.prefetch("/menu");
+    router.prefetch("/admin/dashboard");
+  }, [router]);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const result = await signIn("credentials", {
-      email,
-      password,
-      redirect: false,
-    });
+    if (isLoading) return;
+    setError("");
+    setIsLoading(true);
 
-    if (result?.error) {
-      setError("Invalid email or password");
-    } else {
+    try {
+      const result = await signIn("credentials", {
+        email: email.trim().toLowerCase(),
+        password,
+        redirect: false,
+      });
+
+      if (result?.error) {
+        setError("Invalid email or password");
+        setIsLoading(false);
+        return;
+      }
+
       const searchParams = new URLSearchParams(window.location.search);
-      const callbackUrl = searchParams.get("callbackUrl") || "/admin/dashboard";
-      router.push(callbackUrl);
+      const callbackUrl = searchParams.get("callbackUrl");
+      if (callbackUrl) {
+        router.push(callbackUrl);
+        return;
+      }
+
+      const session = await getSession();
+      const target = session?.user?.role === "ADMIN" ? "/admin/dashboard" : "/";
+      router.push(target);
+    } catch {
+      setError("Unable to sign in right now. Please try again.");
+      setIsLoading(false);
     }
   };
 
@@ -88,9 +114,19 @@ export default function LoginPage() {
 
             <button
               type="submit"
-              className="flex w-full items-center justify-center gap-2 rounded-2xl bg-primary py-4 text-lg font-bold text-primary-foreground transition-all hover:scale-[1.02] hover:bg-primary/90 active:scale-[0.98] cursor-pointer"
+              disabled={isLoading}
+              className="flex w-full items-center justify-center gap-2 rounded-2xl bg-primary py-4 text-lg font-bold text-primary-foreground transition-all hover:scale-[1.02] hover:bg-primary/90 active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
             >
-              {t("auth.sign_in")} <ArrowRight className="h-5 w-5" />
+              {isLoading ? (
+                <>
+                  <Loader2 className="h-5 w-5 animate-spin" />
+                  <span>{t("auth.sign_in")}...</span>
+                </>
+              ) : (
+                <>
+                  {t("auth.sign_in")} <ArrowRight className="h-5 w-5" />
+                </>
+              )}
             </button>
           </form>
 

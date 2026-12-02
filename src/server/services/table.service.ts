@@ -153,6 +153,38 @@ export async function getOrCreateActiveSession(tableId: string, guestCount: numb
   return newSession;
 }
 
+/**
+ * Lightweight variant returning only the active session ID (avoids loading nested orders).
+ */
+export async function getOrCreateActiveSessionId(tableId: string, guestCount: number = 1): Promise<string> {
+  const existing = await prisma.tableSession.findFirst({
+    where: { tableId, status: "ACTIVE" },
+    select: { id: true },
+  });
+
+  if (existing) {
+    return existing.id;
+  }
+
+  const [newSession] = await prisma.$transaction([
+    prisma.tableSession.create({
+      data: {
+        tableId,
+        guestCount,
+        status: "ACTIVE",
+      },
+      select: { id: true },
+    }),
+    prisma.diningTable.update({
+      where: { id: tableId },
+      data: { status: "OCCUPIED" },
+      select: { id: true },
+    }),
+  ]);
+
+  return newSession.id;
+}
+
 export async function closeTableSession(sessionId: string) {
   const session = await prisma.tableSession.findUnique({
     where: { id: sessionId },

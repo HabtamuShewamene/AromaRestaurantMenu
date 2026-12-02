@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/server/db/prisma";
-import bcrypt from "bcryptjs";
+import { hashPassword } from "@/server/auth/password";
 
 export async function POST(request: NextRequest) {
   try {
@@ -15,20 +15,13 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ message: "Password must be at least 6 characters" }, { status: 400 });
     }
 
-    const existingUser = await prisma.user.findUnique({
-      where: { email: email.toLowerCase().trim() },
-    });
-
-    if (existingUser) {
-      return NextResponse.json({ message: "An account with this email already exists" }, { status: 409 });
-    }
-
-    const hashedPassword = await bcrypt.hash(password, 10);
+    const normalizedEmail = String(email).toLowerCase().trim();
+    const hashedPassword = await hashPassword(password);
 
     const user = await prisma.user.create({
       data: {
         name: name?.trim() || "Customer",
-        email: email.toLowerCase().trim(),
+        email: normalizedEmail,
         password: hashedPassword,
         role: "CLIENT",
       },
@@ -45,6 +38,12 @@ export async function POST(request: NextRequest) {
       { status: 201 }
     );
   } catch (error) {
+    if ((error as { code?: string })?.code === "P2002") {
+      return NextResponse.json(
+        { message: "An account with this email already exists" },
+        { status: 409 }
+      );
+    }
     console.error("Registration error:", error);
     return NextResponse.json(
       { message: "Failed to register user" },

@@ -3,38 +3,24 @@ import prisma from "@/server/db/prisma";
 import { isAdminRequest } from "@/server/auth/session";
 import { slugify } from "@/shared/utils/slugify";
 import { resolveCategoryAm, resolveMenuItemAm } from "@/shared/i18n/aroma-catalog-am";
+import {
+  fetchFreshMenuItems,
+  getCachedMenuItems,
+  revalidateCatalog,
+} from "@/server/services/catalog-cache";
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
-    const [items, stats] = await Promise.all([
-      prisma.menuItem.findMany({
-        include: {
-          category: true,
-        },
-        orderBy: { createdAt: "desc" },
-      }),
-      prisma.review.groupBy({
-        by: ["itemId"],
-        _avg: { rating: true },
-        _count: { rating: true },
-        where: { isApproved: true },
-      }),
-    ]);
+    const fresh = request.nextUrl.searchParams.get("fresh") === "1";
+    const items = fresh ? await fetchFreshMenuItems() : await getCachedMenuItems();
 
-    const itemsWithStats = items.map((item) => {
-      const itemStats = stats.find((s) => s.itemId === item.id);
-      const itemAm = resolveMenuItemAm(item);
-      const catAm = item.category ? resolveCategoryAm(item.category) : null;
-      return {
-        ...item,
-        ...itemAm,
-        category: item.category ? { ...item.category, ...catAm } : item.category,
-        averageRating: itemStats?._avg.rating ? parseFloat(itemStats._avg.rating.toFixed(1)) : 0,
-        totalReviews: itemStats?._count.rating || 0,
-      };
+    return NextResponse.json(items, {
+      headers: {
+        "Cache-Control": fresh
+          ? "no-store"
+          : "public, s-maxage=60, stale-while-revalidate=300",
+      },
     });
-
-    return NextResponse.json(itemsWithStats);
   } catch (error) {
     return NextResponse.json({ message: "Failed to fetch menu items", error }, { status: 500 });
   }
@@ -113,7 +99,20 @@ export async function POST(request: NextRequest) {
       },
     });
 
-    return NextResponse.json(item, { status: 201 });
+    revalidateCatalog();
+
+    const itemAm = resolveMenuItemAm(item);
+    const catAm = item.category ? resolveCategoryAm(item.category) : null;
+    return NextResponse.json(
+      {
+        ...item,
+        ...itemAm,
+        category: item.category ? { ...item.category, ...catAm } : item.category,
+        averageRating: 0,
+        totalReviews: 0,
+      },
+      { status: 201 }
+    );
   } catch (error) {
     console.error("Failed to create menu item:", error);
     return NextResponse.json({ 

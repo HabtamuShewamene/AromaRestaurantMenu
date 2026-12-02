@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { getTableByQrIdentifier, getOrCreateActiveSession } from "@/server/services/table.service";
+import { safeGetCatalogForPage } from "@/server/services/catalog-cache";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import MenuExplorer from "@/features/menu/components/MenuExplorer";
@@ -12,7 +13,10 @@ type PageProps = {
 
 export default async function TablePage({ params }: PageProps) {
   const { qrIdentifier } = await params;
-  const table = await getTableByQrIdentifier(qrIdentifier);
+  const [table, catalog] = await Promise.all([
+    getTableByQrIdentifier(qrIdentifier),
+    safeGetCatalogForPage(),
+  ]);
 
   if (!table) {
     notFound();
@@ -49,7 +53,11 @@ export default async function TablePage({ params }: PageProps) {
       <main className="relative min-h-screen bg-background">
         <Navbar />
         <TableActionBar />
-        <MenuExplorer showHero={false} />
+        <MenuExplorer
+          showHero={false}
+          initialItems={catalog.items}
+          initialCategories={catalog.categories}
+        />
         <Footer />
       </main>
     </TableSessionInitializer>

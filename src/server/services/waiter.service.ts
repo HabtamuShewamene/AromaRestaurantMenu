@@ -1,5 +1,5 @@
 import prisma from "@/server/db/prisma";
-import { getOrCreateActiveSession } from "@/server/services/table.service";
+import { getOrCreateActiveSessionId } from "@/server/services/table.service";
 
 export type CreateWaiterRequestInput = {
   tableId: string;
@@ -11,8 +11,7 @@ export type CreateWaiterRequestInput = {
 export async function createWaiterRequest(input: CreateWaiterRequestInput) {
   let sessionId = input.tableSessionId;
   if (!sessionId) {
-    const session = await getOrCreateActiveSession(input.tableId);
-    sessionId = session.id;
+    sessionId = await getOrCreateActiveSessionId(input.tableId);
   }
 
   return prisma.waiterRequest.create({
