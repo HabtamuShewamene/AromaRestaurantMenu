@@ -186,6 +186,11 @@
 
 .font-amharic {
   font-family: var(--font-ethiopic), "Noto Sans Ethiopic", sans-serif;
+  letter-spacing: 0;
+}
+
+.font-amharic [class*="tracking-"] {
+  letter-spacing: 0 !important;
 }
 
 /* ── Gradient Backgrounds ── */

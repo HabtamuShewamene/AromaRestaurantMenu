@@ -194,7 +194,7 @@ export default function MenuCard({ item, onViewDetails, index = 0 }: MenuCardPro
       </div>
 
       <div className="flex flex-col flex-1 p-2.5 sm:p-4 pt-2.5 sm:pt-3.5">
-        <p className="text-[9px] sm:text-[10px] uppercase tracking-[0.15em] text-primary font-semibold mb-0.5 truncate">{categoryName}</p>
+        <p className={`text-[9px] sm:text-[10px] uppercase text-primary font-semibold mb-0.5 truncate ${locale === "am" ? "font-amharic tracking-normal" : "tracking-[0.15em]"}`}>{categoryName}</p>
         <h3 className={`font-semibold text-foreground text-xs sm:text-base leading-snug mb-1 line-clamp-1 group-hover:text-primary transition-colors ${locale === "am" ? "font-amharic" : "font-playfair"}`}>{itemName}</h3>
         <p className={`text-[10px] sm:text-xs text-muted-foreground leading-relaxed line-clamp-2 mb-2.5 sm:mb-4 flex-1 ${locale === "am" ? "font-amharic" : ""}`}>{itemDescription}</p>
 

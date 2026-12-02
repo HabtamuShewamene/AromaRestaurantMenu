@@ -60,10 +60,10 @@ export default function HomeShowcase() {
         <section id="featured-dishes" className="space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-primary mb-1">
+              <p className={`text-[11px] font-bold uppercase text-primary mb-1 ${locale === "am" ? "font-amharic" : "tracking-[0.25em]"}`}>
                 {t("home.featured_eyebrow")}
               </p>
-              <h2 className="text-2xl sm:text-3xl font-bold text-foreground font-playfair tracking-tight">
+              <h2 className={`text-2xl sm:text-3xl font-bold text-foreground tracking-tight ${locale === "am" ? "font-amharic" : "font-playfair"}`}>
                 {t("home.featured_title")}
               </h2>
               <p className="text-sm text-muted-foreground mt-1">
@@ -114,10 +114,10 @@ export default function HomeShowcase() {
         {activeCategories.length > 0 && (
           <section className="space-y-6">
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-primary mb-1">
+              <p className={`text-[11px] font-bold uppercase text-primary mb-1 ${locale === "am" ? "font-amharic" : "tracking-[0.25em]"}`}>
                 {t("home.categories_eyebrow")}
               </p>
-              <h2 className="text-2xl sm:text-3xl font-bold text-foreground font-playfair tracking-tight">
+              <h2 className={`text-2xl sm:text-3xl font-bold text-foreground tracking-tight ${locale === "am" ? "font-amharic" : "font-playfair"}`}>
                 {t("home.categories_title")}
               </h2>
               <p className="text-sm text-muted-foreground mt-1">
@@ -174,10 +174,10 @@ export default function HomeShowcase() {
         <section className="rounded-3xl bg-card border border-border p-6 sm:p-10 shadow-xs">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-7 space-y-4">
-              <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-primary">
+              <p className={`text-[11px] font-bold uppercase text-primary ${locale === "am" ? "font-amharic" : "tracking-[0.25em]"}`}>
                 {t("home.story_eyebrow")}
               </p>
-              <h2 className="text-2xl sm:text-3xl font-bold text-foreground font-playfair leading-tight">
+              <h2 className={`text-2xl sm:text-3xl font-bold text-foreground leading-tight ${locale === "am" ? "font-amharic" : "font-playfair"}`}>
                 {t("home.story_title")}
               </h2>
               <p className="text-sm sm:text-base text-muted-foreground leading-relaxed max-w-2xl">
