@@ -54,7 +54,7 @@ export default function HeroSection({ mode = "compact" }: HeroSectionProps) {
 
   return (
     <section
-      className="relative w-full overflow-hidden rounded-b-[2rem] sm:rounded-b-[2.5rem] h-[46vh] min-h-[300px] sm:min-h-[360px] max-h-[440px]"
+      className="relative mt-20 w-full overflow-hidden rounded-b-[2rem] sm:rounded-b-[2.5rem] h-[38vh] min-h-[260px] sm:min-h-[320px] max-h-[400px] shadow-md"
     >
       {/* Background Image Slider */}
       <div className="absolute inset-0 bg-black">
@@ -73,38 +73,36 @@ export default function HeroSection({ mode = "compact" }: HeroSectionProps) {
         ))}
       </div>
 
-      {/* Layered gradient overlays for text readability */}
-      <div className="absolute inset-0 bg-gradient-to-b from-black/85 via-black/50 to-background" />
+      {/* Balanced dark scrim for photography legibility in both Light and Dark mode */}
+      <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/45 to-black/75" />
       
-      {/* Radial gradient for focus */}
+      {/* Radial gradient for center focus */}
       <div
         className="absolute inset-0"
         style={{
-          background: "radial-gradient(circle at center, transparent 20%, rgba(8,8,8,0.7) 100%)",
+          background: "radial-gradient(circle at center, transparent 25%, rgba(0,0,0,0.55) 100%)",
         }}
       />
 
       {/* Main hero content container */}
-      <div className="absolute inset-0 flex flex-col items-center justify-center px-4 sm:px-6 z-10 pt-10 sm:pt-14">
+      <div className="absolute inset-0 flex flex-col items-center justify-center px-4 sm:px-6 z-10">
         
         {/* Logo and Name */}
         <motion.div
           initial={{ opacity: 0, y: -15 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, ease: "easeOut" }}
-          className="flex flex-col items-center mb-2 sm:mb-3"
+          className="flex flex-col items-center mb-3 sm:mb-4"
         >
-
-          <p className="text-[10px] sm:text-xs uppercase tracking-[0.3em] text-primary/90 font-medium mb-0.5">
+          <p className="text-[10px] sm:text-xs uppercase tracking-[0.3em] text-[#A3E635] font-semibold mb-1 drop-shadow-sm">
             {t("hero.welcome_to")}
           </p>
-          <h1 className="font-playfair text-2xl sm:text-4xl md:text-5xl font-bold text-foreground tracking-wide text-center">
+          <h1 className="font-playfair text-3xl sm:text-4xl md:text-5xl font-bold text-white tracking-wide text-center drop-shadow-[0_2px_14px_rgba(0,0,0,0.75)]">
             {restaurant.name}
           </h1>
         </motion.div>
 
-
-        {/* Social Links & CTA */}
+        {/* CTA */}
         <motion.div
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
@@ -113,16 +111,13 @@ export default function HeroSection({ mode = "compact" }: HeroSectionProps) {
         >
           <button 
             onClick={scrollToMenu}
-            className={`group relative overflow-hidden rounded-full bg-primary text-primary-foreground px-5 sm:px-7 py-2 sm:py-2.5 text-xs sm:text-sm font-bold tracking-wide transition-transform hover:scale-105 active:scale-95 shadow-[0_2px_15px_rgba(182,141,64,0.3)] ${locale === "am" ? "font-amharic" : ""}`}
+            className={`group relative overflow-hidden rounded-full bg-primary text-primary-foreground px-6 sm:px-8 py-2.5 sm:py-3 text-xs sm:text-sm font-bold tracking-wide transition-transform hover:scale-105 active:scale-95 shadow-lg shadow-primary/30 cursor-pointer ${locale === "am" ? "font-amharic" : ""}`}
           >
             <span className="relative z-10">{t("hero.view_menu")}</span>
             <div className="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-out" />
           </button>
         </motion.div>
       </div>
-
-      {/* Bottom fade blend */}
-      <div className="absolute bottom-0 left-0 right-0 h-20 bg-gradient-to-t from-background to-transparent pointer-events-none" />
     </section>
   );
 }

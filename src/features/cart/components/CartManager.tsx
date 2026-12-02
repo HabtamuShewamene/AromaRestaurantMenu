@@ -93,7 +93,7 @@ export default function CartManager() {
     <section className="space-y-6">
       {/* Table Banner Notice if present */}
       {tableContext && (
-        <div className="flex items-center justify-between p-4 rounded-2xl bg-primary/10 border border-primary/20 text-brand-300">
+        <div className="flex items-center justify-between p-4 rounded-2xl bg-primary/10 border border-primary/25 text-foreground">
           <div className="flex items-center gap-2.5">
             <Utensils className="w-4 h-4 text-primary flex-shrink-0" />
             <span className={`text-sm font-semibold ${locale === "am" ? "font-amharic" : ""}`}>

@@ -131,7 +131,7 @@ export default function OrderStatusView({ initialOrder }: { initialOrder: OrderR
                   key={stage.status}
                   className={`flex items-start gap-4 p-3.5 rounded-2xl transition-all ${
                     isCurrent
-                      ? "bg-primary/10 border border-primary/30 shadow-[0_0_20px_rgba(182,141,64,0.1)]"
+                      ? "bg-primary/10 border border-primary/30 shadow-sm"
                       : isPast
                       ? "opacity-60 bg-card/40"
                       : "opacity-30 bg-card/20"
@@ -140,9 +140,9 @@ export default function OrderStatusView({ initialOrder }: { initialOrder: OrderR
                   <div
                     className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 transition-colors ${
                       isCurrent
-                        ? "bg-primary text-primary-foreground shadow-[0_0_15px_rgba(182,141,64,0.5)]"
+                        ? "bg-primary text-primary-foreground shadow-sm"
                         : isPast
-                        ? "bg-green-500/20 text-green-400 border border-green-500/40"
+                        ? "bg-green-500/20 text-green-600 dark:text-green-400 border border-green-500/40"
                         : "bg-secondary text-muted-foreground"
                     }`}
                   >
@@ -153,7 +153,7 @@ export default function OrderStatusView({ initialOrder }: { initialOrder: OrderR
                     <div className="flex items-center justify-between">
                       <h3
                         className={`text-sm font-bold ${
-                          isCurrent ? "text-brand-300" : isPast ? "text-foreground" : "text-muted-foreground"
+                          isCurrent ? "text-primary" : isPast ? "text-foreground" : "text-muted-foreground"
                         }`}
                       >
                         {t(stage.labelKey)}

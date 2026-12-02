@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { User, ChefHat, Menu as MenuIcon, X, ShoppingBag, Shield } from "lucide-react";
+import { User, ChefHat, Menu as MenuIcon, X, ShoppingBag, Shield, LogOut } from "lucide-react";
 import { useState } from "react";
 import { signOut, useSession } from "next-auth/react";
 import { useCart } from "@/components/providers/CartProvider";
@@ -17,17 +17,26 @@ export default function Navbar() {
   const pathname = usePathname();
   const role = (session?.user as { role?: string } | undefined)?.role;
 
+  const navLinkClass = (active: boolean) =>
+    `px-3.5 py-2 rounded-xl text-sm font-medium transition-all ${
+      locale === "am" ? "font-amharic" : ""
+    } ${
+      active
+        ? "bg-primary/12 text-primary font-semibold border border-primary/20"
+        : "text-muted-foreground hover:text-foreground hover:bg-secondary/70 border border-transparent"
+    }`;
+
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 glass border-b border-border backdrop-blur-2xl">
+    <nav className="fixed top-0 left-0 right-0 z-50 bg-background/85 border-b border-border backdrop-blur-xl">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex h-20 items-center justify-between">
+        <div className="flex h-20 items-center justify-between gap-4">
           {/* Brand Logo */}
-          <Link href="/" className="flex items-center gap-3 group">
-            <div className="flex items-center justify-center w-12 h-12 relative group-hover:scale-105 transition-transform">
+          <Link href="/" className="flex items-center gap-3 group shrink-0">
+            <div className="flex items-center justify-center w-11 h-11 relative group-hover:scale-105 transition-transform">
               <img src="/aroma-logo.png?v=3" alt="Aroma Logo" className="w-full h-full object-contain" />
             </div>
             <div className="flex flex-col">
-              <span className="text-xl font-bold tracking-tight text-foreground font-playfair group-hover:text-brand-300 transition-colors">
+              <span className="text-xl font-bold tracking-tight text-foreground font-playfair group-hover:text-primary transition-colors">
                 AROMA
               </span>
               <span className="text-[10px] tracking-[0.25em] text-primary font-semibold uppercase -mt-1">
@@ -36,118 +45,111 @@ export default function Navbar() {
             </div>
           </Link>
 
-          {/* Desktop Navigation */}
-          <div className="hidden items-center gap-8 md:flex">
-            <Link
-              href="/"
-              className={`text-sm font-medium transition-colors ${
-                pathname === "/" ? "text-primary font-semibold" : "text-muted-foreground hover:text-primary"
-              }`}
-            >
+          {/* Center Navigation Links */}
+          <div className="hidden md:flex items-center gap-1.5">
+            <Link href="/" className={navLinkClass(pathname === "/")}>
               {t("navigation.home")}
             </Link>
-            <Link
-              href="/menu"
-              className={`text-sm font-medium transition-colors ${
-                pathname === "/menu" ? "text-primary font-semibold" : "text-muted-foreground hover:text-primary"
-              }`}
-            >
+            <Link href="/menu" className={navLinkClass(pathname === "/menu")}>
               {t("navigation.menu")}
             </Link>
             {session && (
-              <Link
-                href="/orders"
-                className={`text-sm font-medium transition-colors ${
-                  pathname === "/orders" ? "text-primary font-semibold" : "text-muted-foreground hover:text-primary"
-                }`}
-              >
+              <Link href="/orders" className={navLinkClass(pathname.startsWith("/orders"))}>
                 {t("navigation.my_orders")}
               </Link>
             )}
             {role === "ADMIN" && (
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5 ml-2 pl-2 border-l border-border">
                 <Link
                   href="/kitchen"
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs font-bold text-amber-400 hover:bg-amber-500/20 transition-all"
+                  className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/25 text-xs font-bold text-amber-600 dark:text-amber-400 hover:bg-amber-500/20 transition-all"
                 >
-                  <ChefHat className="h-3.5 w-3.5" /> Kitchen KDS
+                  <ChefHat className="h-3.5 w-3.5" /> Kitchen
                 </Link>
                 <Link
                   href="/admin/dashboard"
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-primary/10 border border-primary/30 text-xs font-bold text-primary hover:bg-primary/20 transition-all"
+                  className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-primary/10 border border-primary/25 text-xs font-bold text-primary hover:bg-primary/20 transition-all"
                 >
                   <Shield className="h-3.5 w-3.5" /> Admin
                 </Link>
               </div>
             )}
-
-            <div className="ml-2 flex items-center gap-3 border-l border-border pl-6">
-              <button
-                onClick={() => setLocale(locale === "en" ? "am" : "en")}
-                className="flex items-center justify-center w-8 h-8 rounded-lg bg-foreground/5 text-xs font-bold hover:bg-primary/10 hover:text-primary transition-colors"
-                title="Toggle Language"
-              >
-                {locale === "en" ? "AM" : "EN"}
-              </button>
-              <ThemeToggle />
-              
-              {/* Cart Button with Dynamic Badge */}
-              <button
-                onClick={() => setIsCartOpen(true)}
-                className="relative flex items-center justify-center w-11 h-11 rounded-2xl bg-foreground/5 border border-border text-foreground hover:text-primary hover:border-primary/40 hover:bg-primary/10 transition-all group cursor-pointer"
-                aria-label="Shopping Cart"
-              >
-                <ShoppingBag className="w-5 h-5 transition-transform group-hover:scale-110" />
-                {cartCount > 0 && (
-                  <span className="absolute -top-1.5 -right-1.5 flex items-center justify-center min-w-[20px] h-[20px] px-1 text-[11px] font-bold text-primary-foreground bg-primary rounded-full shadow-[0_0_12px_rgba(182,141,64,0.8)] animate-pulse-gold">
-                    {cartCount}
-                  </span>
-                )}
-              </button>
-
-              {/* User Session */}
-              {session ? (
-                <div className="flex items-center gap-3">
-                  <div className="flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-white/[0.03] border border-border">
-                    <User className="h-4 w-4 text-primary" />
-                    <span className="text-xs font-medium text-muted-foreground max-w-[100px] truncate">
-                      {session.user?.name || "Customer"}
-                    </span>
-                  </div>
-                  <button
-                    onClick={() => signOut()}
-                    className="text-xs text-muted-foreground hover:text-red-400 transition-colors"
-                  >
-                    {t("navigation.logout")}
-                  </button>
-                </div>
-              ) : (
-                <Link
-                  href="/login"
-                  className="rounded-2xl bg-primary px-5 py-2.5 text-xs font-bold text-primary-foreground transition-all hover:scale-105 hover:bg-primary shadow-[0_2px_12px_rgba(182,141,64,0.3)]"
-                >
-                  {t("navigation.login")}
-                </Link>
-              )}
-            </div>
           </div>
 
-          {/* Mobile Actions */}
-          <div className="flex items-center gap-4 md:hidden">
+          {/* Right Utility Actions (Uniform h-10 rounded-xl buttons) */}
+          <div className="hidden md:flex items-center gap-2.5 shrink-0">
             <button
               onClick={() => setLocale(locale === "en" ? "am" : "en")}
-              className="flex items-center justify-center w-8 h-8 rounded-lg bg-foreground/5 text-xs font-bold hover:bg-primary/10 hover:text-primary transition-colors"
+              className="h-10 px-3 flex items-center justify-center rounded-xl bg-secondary/70 border border-border text-xs font-bold text-foreground hover:border-primary/40 hover:text-primary transition-all cursor-pointer"
+              title="Toggle Language"
+            >
+              {locale === "en" ? "AM" : "EN"}
+            </button>
+
+            <ThemeToggle />
+
+            {/* Cart Button with Aroma Primary Badge */}
+            <button
+              onClick={() => setIsCartOpen(true)}
+              className="relative flex items-center justify-center w-10 h-10 rounded-xl bg-secondary/70 border border-border text-foreground hover:text-primary hover:border-primary/40 transition-all group cursor-pointer"
+              aria-label="Shopping Cart"
+            >
+              <ShoppingBag className="w-[18px] h-[18px] transition-transform group-hover:scale-105" />
+              {cartCount > 0 && (
+                <span className="absolute -top-1.5 -right-1.5 flex items-center justify-center min-w-[19px] h-[19px] px-1 text-[10px] font-extrabold text-primary-foreground bg-primary rounded-full shadow-sm">
+                  {cartCount}
+                </span>
+              )}
+            </button>
+
+            <div className="w-px h-6 bg-border mx-0.5" />
+
+            {/* User Session */}
+            {session ? (
+              <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 h-10 px-3.5 rounded-xl bg-secondary/70 border border-border">
+                  <User className="h-4 w-4 text-primary shrink-0" />
+                  <span className="text-xs font-semibold text-foreground max-w-[140px] truncate">
+                    {session.user?.name || "Customer"}
+                  </span>
+                </div>
+                <button
+                  onClick={() => signOut()}
+                  className="h-10 px-3 rounded-xl border border-border bg-transparent text-xs font-semibold text-muted-foreground hover:text-destructive hover:bg-destructive/10 hover:border-destructive/30 transition-all flex items-center gap-1.5 cursor-pointer"
+                  title={t("navigation.logout")}
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                  <span>{t("navigation.logout")}</span>
+                </button>
+              </div>
+            ) : (
+              <Link
+                href="/login"
+                className="h-10 px-5 rounded-xl bg-primary text-xs font-bold text-primary-foreground flex items-center justify-center transition-all hover:bg-primary/90 shadow-sm"
+              >
+                {t("navigation.login")}
+              </Link>
+            )}
+          </div>
+
+          {/* Mobile Actions (Uniform h-10 rounded-xl) */}
+          <div className="flex items-center gap-2 md:hidden">
+            <button
+              onClick={() => setLocale(locale === "en" ? "am" : "en")}
+              className="h-10 px-2.5 flex items-center justify-center rounded-xl bg-secondary/70 border border-border text-xs font-bold text-foreground hover:text-primary transition-colors cursor-pointer"
+              aria-label="Toggle Language"
             >
               {locale === "en" ? "AM" : "EN"}
             </button>
             <ThemeToggle />
             <button
               onClick={() => setIsCartOpen(true)}
-              className="relative p-2.5 rounded-xl bg-foreground/5 border border-border text-muted-foreground hover:text-primary cursor-pointer"
+              className="relative w-10 h-10 flex items-center justify-center rounded-xl bg-secondary/70 border border-border text-foreground hover:text-primary transition-colors cursor-pointer"
+              aria-label="Shopping Cart"
             >
-              <ShoppingBag className="w-5 h-5" />
+              <ShoppingBag className="w-[18px] h-[18px]" />
               {cartCount > 0 && (
-                <span className="absolute -top-1 -right-1 flex items-center justify-center min-w-[18px] h-[18px] text-[10px] font-bold text-primary-foreground bg-primary rounded-full">
+                <span className="absolute -top-1.5 -right-1.5 flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-extrabold text-primary-foreground bg-primary rounded-full">
                   {cartCount}
                 </span>
               )}
@@ -155,10 +157,10 @@ export default function Navbar() {
 
             <button
               onClick={() => setIsMenuOpen((open) => !open)}
-              className="p-2.5 rounded-xl bg-foreground/5 text-muted-foreground"
+              className="w-10 h-10 flex items-center justify-center rounded-xl bg-secondary/70 border border-border text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
               aria-label="Toggle Menu"
             >
-              {isMenuOpen ? <X className="h-6 w-6" /> : <MenuIcon className="h-6 w-6" />}
+              {isMenuOpen ? <X className="h-5 w-5" /> : <MenuIcon className="h-5 w-5" />}
             </button>
           </div>
         </div>
@@ -166,29 +168,33 @@ export default function Navbar() {
 
       {/* Mobile Drawer */}
       {isMenuOpen && (
-        <div className="glass animate-in slide-in-from-top border-t border-border duration-300 md:hidden bg-background/95 backdrop-blur-2xl">
-          <div className="space-y-3 px-6 pt-4 pb-6">
+        <div className="animate-in slide-in-from-top border-t border-border duration-300 md:hidden bg-card/95 backdrop-blur-2xl shadow-xl">
+          <div className="space-y-2 px-5 pt-4 pb-6">
             <Link
               href="/"
               onClick={() => setIsMenuOpen(false)}
-              className="block py-2 text-base font-medium text-foreground hover:text-primary"
+              className={`block px-3.5 py-2.5 rounded-xl text-base font-medium transition-colors ${
+                pathname === "/" ? "bg-primary/12 text-primary font-semibold" : "text-foreground hover:bg-secondary"
+              }`}
             >
               {t("navigation.home")}
             </Link>
             <Link
               href="/menu"
               onClick={() => setIsMenuOpen(false)}
-              className="block py-2 text-base font-medium text-foreground hover:text-primary"
+              className={`block px-3.5 py-2.5 rounded-xl text-base font-medium transition-colors ${
+                pathname === "/menu" ? "bg-primary/12 text-primary font-semibold" : "text-foreground hover:bg-secondary"
+              }`}
             >
               {t("navigation.menu_explorer")}
             </Link>
             <Link
               href="/cart"
               onClick={() => setIsMenuOpen(false)}
-              className="flex items-center justify-between py-2 text-base font-medium text-foreground hover:text-primary"
+              className="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-base font-medium text-foreground hover:bg-secondary"
             >
               <span>{t("navigation.shopping_cart")}</span>
-              <span className="px-2 py-0.5 rounded-full bg-primary/20 text-primary text-xs font-bold">
+              <span className="px-2.5 py-0.5 rounded-full bg-primary/15 text-primary text-xs font-bold">
                 {cartCount} {t("cart.items")}
               </span>
             </Link>
@@ -196,7 +202,9 @@ export default function Navbar() {
               <Link
                 href="/orders"
                 onClick={() => setIsMenuOpen(false)}
-                className="block py-2 text-base font-medium text-foreground hover:text-primary"
+                className={`block px-3.5 py-2.5 rounded-xl text-base font-medium transition-colors ${
+                  pathname.startsWith("/orders") ? "bg-primary/12 text-primary font-semibold" : "text-foreground hover:bg-secondary"
+                }`}
               >
                 {t("navigation.order_history")}
               </Link>
@@ -205,21 +213,21 @@ export default function Navbar() {
               <Link
                 href="/admin/dashboard"
                 onClick={() => setIsMenuOpen(false)}
-                className="block py-2 text-base font-medium text-primary"
+                className="block px-3.5 py-2.5 rounded-xl text-base font-semibold text-primary hover:bg-primary/10"
               >
                 {t("navigation.admin_dashboard")}
               </Link>
             )}
             <div className="border-t border-border pt-4 mt-2 flex items-center justify-between">
               {session ? (
-                <div className="flex items-center justify-between w-full">
-                  <span className="text-sm text-muted-foreground">{session.user?.name}</span>
+                <div className="flex items-center justify-between w-full px-1">
+                  <span className="text-sm font-medium text-foreground">{session.user?.name}</span>
                   <button
                     onClick={() => {
                       setIsMenuOpen(false);
                       signOut();
                     }}
-                    className="text-sm font-bold text-red-400 hover:underline"
+                    className="px-3 py-1.5 rounded-xl bg-destructive/10 text-sm font-bold text-destructive hover:bg-destructive hover:text-destructive-foreground transition-colors cursor-pointer"
                   >
                     {t("navigation.logout")}
                   </button>

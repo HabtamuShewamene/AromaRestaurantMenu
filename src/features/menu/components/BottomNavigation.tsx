@@ -21,12 +21,14 @@ export default function BottomNavigation() {
     { icon: Home, labelKey: "navigation.home", href: "/" },
     { icon: UtensilsCrossed, labelKey: "navigation.menu", href: "/menu" },
     { icon: ShoppingBag, labelKey: "navigation.cart", href: "/cart", badge: cartCount },
-    { icon: ClipboardList, labelKey: "navigation.my_orders", href: session ? "/orders" : "/login" },
-    {
-      icon: role === "ADMIN" ? Shield : User,
-      labelKey: role === "ADMIN" ? "navigation.dashboard" : session ? "navigation.my_orders" : "navigation.login",
-      href: role === "ADMIN" ? "/admin/dashboard" : session ? "/orders" : "/login",
-    },
+    ...(session
+      ? [{ icon: ClipboardList, labelKey: "navigation.my_orders", href: "/orders" }]
+      : []),
+    ...(role === "ADMIN"
+      ? [{ icon: Shield, labelKey: "navigation.dashboard", href: "/admin/dashboard" }]
+      : !session
+      ? [{ icon: User, labelKey: "navigation.login", href: "/login" }]
+      : []),
   ];
 
   const handleClick = (label: string) => {
@@ -40,7 +42,7 @@ export default function BottomNavigation() {
         initial={{ y: 100, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.6, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
-        className="flex items-center gap-1 px-3 py-2 rounded-[2rem] pointer-events-auto bg-background/95 backdrop-blur-2xl border border-border shadow-[0_-4px_40px_rgba(0,0,0,0.8),0_0_0_1px_rgba(255,255,255,0.05)]"
+        className="flex items-center gap-1 px-3 py-2 rounded-[2rem] pointer-events-auto bg-card/95 backdrop-blur-2xl border border-border shadow-xl"
       >
         {navItems.map((item) => {
           const Icon = item.icon;
@@ -79,14 +81,14 @@ export default function BottomNavigation() {
                 <Icon
                   className={`w-5 h-5 transition-all duration-300 ${
                     isActive
-                      ? "text-primary drop-shadow-[0_0_8px_rgba(182,141,64,0.8)]"
+                      ? "text-primary drop-shadow-[0_0_6px_rgba(78,155,38,0.45)]"
                       : "text-muted-foreground group-hover:text-foreground"
                   }`}
                   strokeWidth={isActive ? 2 : 1.5}
                 />
                 
                 {item.badge !== undefined && item.badge > 0 && (
-                  <span className="absolute -top-1.5 -right-2 flex items-center justify-center min-w-[16px] h-[16px] px-1 text-[9px] font-bold text-primary-foreground bg-primary rounded-full shadow-[0_0_8px_rgba(182,141,64,0.6)]">
+                  <span className="absolute -top-1.5 -right-2 flex items-center justify-center min-w-[16px] h-[16px] px-1 text-[9px] font-bold text-primary-foreground bg-primary rounded-full shadow-sm">
                     {item.badge}
                   </span>
                 )}

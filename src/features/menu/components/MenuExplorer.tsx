@@ -289,18 +289,14 @@ export default function MenuExplorer({ showHero = false }: { showHero?: boolean 
             className="flex flex-col items-center justify-center py-20 text-center"
           >
             <div
-              className="w-20 h-20 rounded-3xl flex items-center justify-center mb-5"
-              style={{
-                background: "rgba(182,141,64,0.08)",
-                border: "1px solid rgba(182,141,64,0.15)",
-              }}
+              className="w-20 h-20 rounded-3xl flex items-center justify-center mb-5 bg-primary/10 border border-primary/20"
             >
               <span className="text-4xl">🍽️</span>
             </div>
             <p className={`font-semibold text-muted-foreground mb-2 ${locale === "am" ? "font-amharic" : ""}`}>
               {t("menu.nothing_found")}
             </p>
-            <p className={`text-sm text-zinc-600 ${locale === "am" ? "font-amharic" : ""}`}>
+            <p className={`text-sm text-muted-foreground/80 ${locale === "am" ? "font-amharic" : ""}`}>
               {t("menu.try_different")}
             </p>
           </motion.div>

@@ -21,13 +21,13 @@ export function ThemeToggle() {
   return (
     <button
       onClick={() => setTheme(currentTheme === "dark" ? "light" : "dark")}
-      className="p-2.5 rounded-full bg-card border border-border text-muted-foreground hover:text-foreground transition-all duration-200"
+      className="w-10 h-10 flex items-center justify-center rounded-xl bg-secondary/70 border border-border text-muted-foreground hover:text-foreground hover:border-primary/40 transition-all duration-200 cursor-pointer"
       aria-label="Toggle theme"
     >
       {currentTheme === "dark" ? (
-        <Sun className="h-5 w-5" />
+        <Sun className="h-[18px] w-[18px]" />
       ) : (
-        <Moon className="h-5 w-5" />
+        <Moon className="h-[18px] w-[18px]" />
       )}
     </button>
   );

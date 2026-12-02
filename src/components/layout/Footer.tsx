@@ -72,7 +72,7 @@ export default function Footer() {
         </div>
       </div>
 
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-12 mt-12 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-600">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-12 mt-12 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted-foreground">
         <p>© {new Date().getFullYear()} Aroma Restaurant. All rights reserved.</p>
         <p>Crafted for fine culinary experiences.</p>
       </div>

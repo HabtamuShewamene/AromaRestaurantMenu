@@ -71,7 +71,7 @@ export default function MenuItemDetail({ item, onClose }: MenuItemDetailProps) {
       <div 
         ref={modalRef}
         tabIndex={-1}
-        className={`relative flex flex-col w-full max-w-xl max-h-[85vh] overflow-hidden rounded-[2rem] sm:rounded-3xl bg-card shadow-[0_0_40px_rgba(182,141,64,0.15)] border border-primary/20 outline-none ${locale === "am" ? "font-amharic" : ""}`}
+        className={`relative flex flex-col w-full max-w-xl max-h-[85vh] overflow-hidden rounded-[2rem] sm:rounded-3xl bg-card shadow-2xl border border-border outline-none ${locale === "am" ? "font-amharic" : ""}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby="modal-title"
@@ -155,7 +155,7 @@ export default function MenuItemDetail({ item, onClose }: MenuItemDetailProps) {
               maxLength={150}
               onChange={(e) => setNotes(e.target.value)}
               placeholder={t("menu.instructions_placeholder")}
-              className={`w-full bg-card/80 border border-border rounded-xl px-4 py-3.5 text-sm text-foreground placeholder-zinc-600 outline-none focus:border-primary focus:bg-card transition-colors resize-none h-24 shadow-inner ${locale === "am" ? "font-amharic" : ""}`}
+              className={`w-full bg-background border border-border rounded-xl px-4 py-3.5 text-sm text-foreground placeholder:text-muted-foreground outline-none focus:border-primary transition-colors resize-none h-24 shadow-xs ${locale === "am" ? "font-amharic" : ""}`}
             />
           </div>
         </div>
