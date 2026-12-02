@@ -15,10 +15,7 @@ import { useLanguage } from "@/components/providers/LanguageProvider";
 // ─── Skeleton Card ───────────────────────────────────────────────
 function SkeletonCard() {
   return (
-    <div
-      className="rounded-2xl sm:rounded-[1.75rem] overflow-hidden"
-      style={{ background: "rgba(16,16,16,0.9)", border: "1px solid rgba(255,255,255,0.05)" }}
-    >
+    <div className="rounded-2xl sm:rounded-[1.75rem] overflow-hidden bg-card border border-border">
       <div className="skeleton h-32 sm:h-44 w-full" />
       <div className="p-2.5 sm:p-4 space-y-2 sm:space-y-3">
         <div className="skeleton h-2.5 sm:h-3 w-12 sm:w-16 rounded-full" />
@@ -35,12 +32,25 @@ function SkeletonCard() {
 
 
 // ─── Main MenuExplorer ────────────────────────────────────────────
-export default function MenuExplorer({ showHero = false }: { showHero?: boolean }) {
+export default function MenuExplorer({
+  showHero = false,
+  showHeader = false,
+}: {
+  showHero?: boolean;
+  showHeader?: boolean;
+}) {
 
   const [items, setItems] = useState<MenuItemRecord[]>([]);
   const [categories, setCategories] = useState<CategoryRecord[]>([]);
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState("All");
+
+  useEffect(() => {
+    const paramCat = new URLSearchParams(window.location.search).get("category");
+    if (paramCat) {
+      setActiveCategory(paramCat);
+    }
+  }, []);
   const [message, setMessage] = useState("");
   const [isLoading, setIsLoading] = useState(true);
   const [selectedItem, setSelectedItem] = useState<MenuItemRecord | null>(null);
@@ -137,6 +147,13 @@ export default function MenuExplorer({ showHero = false }: { showHero?: boolean 
 
   const allLabel = t("menu.all_categories");
   const filterCategories = [allLabel, ...categories.map((c) => getCatName(c))];
+  const matchedActiveCat = categories.find((c) => c.name === activeCategory);
+  const displayActiveCategory =
+    activeCategory === "All"
+      ? allLabel
+      : matchedActiveCat
+      ? getCatName(matchedActiveCat)
+      : activeCategory;
 
   // Group filtered items by category for section headers
   const groupedItems: Record<string, MenuItemRecord[]> = {};
@@ -155,6 +172,21 @@ export default function MenuExplorer({ showHero = false }: { showHero?: boolean 
     <div id="menu-explorer" className="relative min-h-screen bg-background">
       {/* ── Hero ── (rendered only when requested) */}
       {showHero && <HeroSection mode="full" />}
+
+      {/* ── Clean Compact Menu Page Header (when no Hero is displayed) ── */}
+      {showHeader && !showHero && (
+        <div className="pt-28 pb-2 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto text-center">
+          <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-primary mb-1">
+            Aroma Restaurant
+          </p>
+          <h1 className={`text-3xl sm:text-4xl font-bold text-foreground tracking-tight ${locale === "am" ? "font-amharic" : "font-playfair"}`}>
+            {t("menu.our_menu")}
+          </h1>
+          <p className={`text-sm text-muted-foreground mt-1.5 max-w-xl mx-auto ${locale === "am" ? "font-amharic" : ""}`}>
+            {t("menu.menu_subtitle")}
+          </p>
+        </div>
+      )}
 
       {/* ── Search & Filters Bar ── */}
       <div className="relative z-20 px-4 pt-6 pb-2 max-w-3xl mx-auto space-y-4">
@@ -244,7 +276,7 @@ export default function MenuExplorer({ showHero = false }: { showHero?: boolean 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
           <FilterBar
             categories={filterCategories}
-            activeCategory={activeCategory === "All" ? allLabel : activeCategory}
+            activeCategory={displayActiveCategory}
             onSelect={(cat) => {
               if (cat === allLabel) setActiveCategory("All");
               else {

@@ -18,8 +18,28 @@
     "welcome_to": "Welcome to",
     "view_menu": "View Menu"
   },
+  "home": {
+    "featured_eyebrow": "Culinary Highlights",
+    "featured_title": "Chef's Signature Picks",
+    "featured_subtitle": "Handpicked guest favorites and seasonal creations prepared fresh to order.",
+    "explore_full_menu": "Explore Full Menu",
+    "categories_eyebrow": "Curated Sections",
+    "categories_title": "Browse by Category",
+    "categories_subtitle": "Tap any category to jump directly into its selection.",
+    "dishes_count": "dishes",
+    "story_eyebrow": "The Aroma Experience",
+    "story_title": "Crafted Hospitality & Fine Dining",
+    "story_description": "From aromatic Ethiopian specialties to wood-fired artisan plates and handcrafted mocktails, every dish at Aroma Restaurant is made with fresh ingredients and warm hospitality.",
+    "hours_label": "Opening Hours",
+    "hours_value": "Daily · 08:00 AM – 11:30 PM",
+    "location_label": "Visit Us",
+    "location_value": "Debre Birhan, Tebasse Gebeyehu Building, 1st Floor",
+    "order_online_label": "Dine-in & Takeaway",
+    "order_online_value": "Instant QR table ordering & pickup ready in minutes"
+  },
   "menu": {
     "our_menu": "Our Menu",
+    "menu_subtitle": "Explore every freshly prepared dish, beverage, and dessert.",
     "search_placeholder": "Search dishes, drinks...",
     "all_categories": "All",
     "add_to_cart": "Add to Cart",

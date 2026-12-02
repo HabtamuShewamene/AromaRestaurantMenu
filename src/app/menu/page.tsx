@@ -1,3 +1,4 @@
+import Footer from "@/components/layout/Footer";
 import Navbar from "@/components/layout/Navbar";
 import MenuExplorer from "@/features/menu/components/MenuExplorer";
 
@@ -10,7 +11,8 @@ export default function MenuPage() {
   return (
     <main className="bg-background min-h-screen">
       <Navbar />
-      <MenuExplorer showHero={true} />
+      <MenuExplorer showHero={false} showHeader={true} />
+      <Footer />
     </main>
   );
 }

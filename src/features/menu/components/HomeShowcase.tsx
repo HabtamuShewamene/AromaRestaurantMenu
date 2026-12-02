@@ -1,0 +1,254 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import Image from "next/image";
+import { ArrowRight, Clock, MapPin, QrCode, UtensilsCrossed } from "lucide-react";
+import { CategoryRecord, MenuItemRecord } from "@/shared/types/app";
+import { useLanguage } from "@/components/providers/LanguageProvider";
+import MenuCard from "@/features/menu/components/MenuCard";
+import MenuItemDetail from "@/features/menu/components/MenuItemDetail";
+import BottomNavigation from "@/features/menu/components/BottomNavigation";
+
+export default function HomeShowcase() {
+  const { locale, t } = useLanguage();
+  const [items, setItems] = useState<MenuItemRecord[]>([]);
+  const [categories, setCategories] = useState<CategoryRecord[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [selectedItem, setSelectedItem] = useState<MenuItemRecord | null>(null);
+
+  useEffect(() => {
+    const loadShowcase = async () => {
+      setIsLoading(true);
+      try {
+        const [menuRes, catRes] = await Promise.all([
+          fetch("/api/menu"),
+          fetch("/api/categories"),
+        ]);
+        const [menuData, catData] = await Promise.all([
+          menuRes.json(),
+          catRes.json(),
+        ]);
+        setItems(Array.isArray(menuData) ? menuData : []);
+        setCategories(Array.isArray(catData) ? catData : []);
+      } catch {
+        setItems([]);
+        setCategories([]);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    void loadShowcase();
+  }, []);
+
+  const availableItems = items.filter((item) => item.isAvailable);
+  const featuredCandidates = availableItems.filter((item) => item.isFeatured);
+  const chefPicks = (featuredCandidates.length > 0 ? featuredCandidates : availableItems).slice(0, 4);
+
+  const activeCategories = categories.filter((c) => c.status !== false);
+
+  const getCategoryDishCount = (catName: string) =>
+    items.filter((item) => {
+      const itemCat = typeof item.category === "string" ? item.category : item.category?.name;
+      return itemCat === catName;
+    }).length;
+
+  return (
+    <div className={`bg-background ${locale === "am" ? "font-amharic" : ""}`}>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-16 pb-32 md:pb-20">
+        {/* ── Section 1: Chef's Signature Picks ── */}
+        <section id="featured-dishes" className="space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-primary mb-1">
+                {t("home.featured_eyebrow")}
+              </p>
+              <h2 className="text-2xl sm:text-3xl font-bold text-foreground font-playfair tracking-tight">
+                {t("home.featured_title")}
+              </h2>
+              <p className="text-sm text-muted-foreground mt-1">
+                {t("home.featured_subtitle")}
+              </p>
+            </div>
+
+            <Link
+              href="/menu"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-primary text-primary-foreground text-xs sm:text-sm font-bold hover:bg-primary/90 transition-all shadow-sm self-start sm:self-auto shrink-0"
+            >
+              <span>{t("home.explore_full_menu")}</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+
+          {isLoading ? (
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
+              {[1, 2, 3, 4].map((i) => (
+                <div
+                  key={i}
+                  className="rounded-2xl sm:rounded-[1.75rem] bg-card border border-border overflow-hidden animate-pulse"
+                >
+                  <div className="h-32 sm:h-44 bg-secondary" />
+                  <div className="p-4 space-y-3">
+                    <div className="h-3 w-16 rounded-full bg-secondary" />
+                    <div className="h-4 w-3/4 rounded-full bg-secondary" />
+                    <div className="h-3 w-full rounded-full bg-secondary" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
+              {chefPicks.map((item, i) => (
+                <MenuCard
+                  key={item.id}
+                  item={item}
+                  onViewDetails={setSelectedItem}
+                  index={i}
+                />
+              ))}
+            </div>
+          )}
+        </section>
+
+        {/* ── Section 2: Browse by Category ── */}
+        {activeCategories.length > 0 && (
+          <section className="space-y-6">
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-primary mb-1">
+                {t("home.categories_eyebrow")}
+              </p>
+              <h2 className="text-2xl sm:text-3xl font-bold text-foreground font-playfair tracking-tight">
+                {t("home.categories_title")}
+              </h2>
+              <p className="text-sm text-muted-foreground mt-1">
+                {t("home.categories_subtitle")}
+              </p>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
+              {activeCategories.map((cat) => {
+                const count = getCategoryDishCount(cat.name);
+                const label = locale === "am" && cat.nameAm ? cat.nameAm : cat.name;
+
+                return (
+                  <Link
+                    key={cat.id}
+                    href={`/menu?category=${encodeURIComponent(cat.name)}`}
+                    className="group bg-card rounded-2xl border border-border overflow-hidden hover:border-primary/40 hover:shadow-md transition-all flex flex-col"
+                  >
+                    <div className="relative h-28 sm:h-36 w-full bg-secondary overflow-hidden">
+                      {cat.image ? (
+                        <Image
+                          src={cat.image}
+                          alt={label}
+                          fill
+                          unoptimized
+                          sizes="(max-width: 768px) 50vw, 25vw"
+                          className="object-cover transition-transform duration-500 group-hover:scale-105"
+                        />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center text-muted-foreground">
+                          <UtensilsCrossed className="w-8 h-8 opacity-40" />
+                        </div>
+                      )}
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/15 to-transparent" />
+                      <span className="absolute bottom-2.5 right-2.5 px-2.5 py-0.5 rounded-full bg-card/90 backdrop-blur-md border border-border text-[10px] font-bold text-foreground">
+                        {count} {t("home.dishes_count")}
+                      </span>
+                    </div>
+
+                    <div className="p-3.5 sm:p-4 flex items-center justify-between gap-2">
+                      <span className="font-bold text-sm sm:text-base text-foreground group-hover:text-primary transition-colors line-clamp-1">
+                        {label}
+                      </span>
+                      <ArrowRight className="w-4 h-4 text-muted-foreground group-hover:text-primary group-hover:translate-x-0.5 transition-all shrink-0" />
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+          </section>
+        )}
+
+        {/* ── Section 3: About Aroma & Visit Details ── */}
+        <section className="rounded-3xl bg-card border border-border p-6 sm:p-10 shadow-xs">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div className="lg:col-span-7 space-y-4">
+              <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-primary">
+                {t("home.story_eyebrow")}
+              </p>
+              <h2 className="text-2xl sm:text-3xl font-bold text-foreground font-playfair leading-tight">
+                {t("home.story_title")}
+              </h2>
+              <p className="text-sm sm:text-base text-muted-foreground leading-relaxed max-w-2xl">
+                {t("home.story_description")}
+              </p>
+              <div className="pt-2">
+                <Link
+                  href="/menu"
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-primary text-primary-foreground text-xs sm:text-sm font-bold hover:bg-primary/90 transition-all shadow-sm"
+                >
+                  <span>{t("home.explore_full_menu")}</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+              </div>
+            </div>
+
+            <div className="lg:col-span-5 grid gap-3">
+              <div className="flex items-start gap-3.5 p-4 rounded-2xl bg-secondary/50 border border-border/70">
+                <div className="w-9 h-9 rounded-xl bg-primary/12 border border-primary/20 flex items-center justify-center shrink-0">
+                  <Clock className="w-4 h-4 text-primary" />
+                </div>
+                <div>
+                  <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                    {t("home.hours_label")}
+                  </p>
+                  <p className="text-sm font-semibold text-foreground mt-0.5">
+                    {t("home.hours_value")}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3.5 p-4 rounded-2xl bg-secondary/50 border border-border/70">
+                <div className="w-9 h-9 rounded-xl bg-primary/12 border border-primary/20 flex items-center justify-center shrink-0">
+                  <MapPin className="w-4 h-4 text-primary" />
+                </div>
+                <div>
+                  <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                    {t("home.location_label")}
+                  </p>
+                  <p className="text-sm font-semibold text-foreground mt-0.5">
+                    {t("home.location_value")}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3.5 p-4 rounded-2xl bg-secondary/50 border border-border/70">
+                <div className="w-9 h-9 rounded-xl bg-primary/12 border border-primary/20 flex items-center justify-center shrink-0">
+                  <QrCode className="w-4 h-4 text-primary" />
+                </div>
+                <div>
+                  <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                    {t("home.order_online_label")}
+                  </p>
+                  <p className="text-sm font-semibold text-foreground mt-0.5">
+                    {t("home.order_online_value")}
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      {selectedItem && (
+        <MenuItemDetail
+          item={selectedItem}
+          onClose={() => setSelectedItem(null)}
+        />
+      )}
+
+      <BottomNavigation />
+    </div>
+  );
+}

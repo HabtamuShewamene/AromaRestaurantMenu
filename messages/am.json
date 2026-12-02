@@ -18,8 +18,28 @@
     "welcome_to": "እንኳን ደህና መጡ",
     "view_menu": "ምናሌ ይመልከቱ"
   },
+  "home": {
+    "featured_eyebrow": "ልዩ ምርጫዎች",
+    "featured_title": "የሼፍ ልዩ ምግቦች",
+    "featured_subtitle": "በታላቅ ጥንቃቄ የተመረጡ እና በትኩሱ የሚዘጋጁ ተወዳጅ ምግቦች።",
+    "explore_full_menu": "ሙሉ ምናሌ ይመልከቱ",
+    "categories_eyebrow": "ምድቦች",
+    "categories_title": "በምድብ ያስሱ",
+    "categories_subtitle": "የሚፈልጉትን ምድብ በመምረጥ ቀጥታ ወደ ምግቦቹ ይሂዱ።",
+    "dishes_count": "ምግቦች",
+    "story_eyebrow": "የአሮማ ተሞክሮ",
+    "story_title": "ልዩ እንግዳ ተቀባይነት እና ጥራት ያለው ምግብ",
+    "story_description": "ከባህላዊ የኢትዮጵያ ምግቦች እስከ ዓለም አቀፍ ልዩ ጣዕሞች እና ትኩስ መጠጦች፤ እያንዳንዱ ምግብ በትኩስ ግብዓቶች በፍቅር ይዘጋጃል።",
+    "hours_label": "የሥራ ሰዓት",
+    "hours_value": "በየቀኑ · ከጠዋቱ 2:00 – ከምሽቱ 5:30",
+    "location_label": "አድራሻችን",
+    "location_value": "ደብረ ብርሃን፣ ተባሰ ገበየሁ ሕንፃ፣ 1ኛ ፎቅ",
+    "order_online_label": "በቦታው እና መውሰጃ",
+    "order_online_value": "በQR ኮድ ፈጣን ትዕዛዝ እና ትኩስ አገልግሎት"
+  },
   "menu": {
     "our_menu": "የእኛ ምናሌ",
+    "menu_subtitle": "ሁሉንም ትኩስ ምግቦች፣ መጠጦች እና ጣፋጮች እዚህ ያስሱ።",
     "search_placeholder": "ምግብ ወይም መጠጥ ይፈልጉ...",
     "all_categories": "ሁሉም",
     "add_to_cart": "ወደ ዘንቢል አክል",

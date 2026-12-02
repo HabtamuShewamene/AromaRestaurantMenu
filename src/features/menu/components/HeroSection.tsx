@@ -2,8 +2,8 @@
 
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { Clock } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 
 const HERO_IMAGES = [
@@ -18,6 +18,7 @@ const HERO_IMAGES = [
 
 type HeroSectionProps = {
   mode?: "compact" | "full";
+  ctaHref?: string;
 };
 
 // Restaurant branding details
@@ -37,7 +38,7 @@ const restaurant = {
   }
 };
 
-export default function HeroSection({ mode = "compact" }: HeroSectionProps) {
+export default function HeroSection({ mode = "compact", ctaHref }: HeroSectionProps) {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const { locale, t } = useLanguage();
 
@@ -109,13 +110,23 @@ export default function HeroSection({ mode = "compact" }: HeroSectionProps) {
           transition={{ duration: 0.6, delay: 0.4 }}
           className="flex items-center gap-4"
         >
-          <button 
-            onClick={scrollToMenu}
-            className={`group relative overflow-hidden rounded-full bg-primary text-primary-foreground px-6 sm:px-8 py-2.5 sm:py-3 text-xs sm:text-sm font-bold tracking-wide transition-transform hover:scale-105 active:scale-95 shadow-lg shadow-primary/30 cursor-pointer ${locale === "am" ? "font-amharic" : ""}`}
-          >
-            <span className="relative z-10">{t("hero.view_menu")}</span>
-            <div className="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-out" />
-          </button>
+          {ctaHref ? (
+            <Link
+              href={ctaHref}
+              className={`group relative overflow-hidden rounded-full bg-primary text-primary-foreground px-6 sm:px-8 py-2.5 sm:py-3 text-xs sm:text-sm font-bold tracking-wide transition-transform hover:scale-105 active:scale-95 shadow-lg shadow-primary/30 inline-flex items-center justify-center ${locale === "am" ? "font-amharic" : ""}`}
+            >
+              <span className="relative z-10">{t("hero.view_menu")}</span>
+              <div className="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-out" />
+            </Link>
+          ) : (
+            <button
+              onClick={scrollToMenu}
+              className={`group relative overflow-hidden rounded-full bg-primary text-primary-foreground px-6 sm:px-8 py-2.5 sm:py-3 text-xs sm:text-sm font-bold tracking-wide transition-transform hover:scale-105 active:scale-95 shadow-lg shadow-primary/30 cursor-pointer ${locale === "am" ? "font-amharic" : ""}`}
+            >
+              <span className="relative z-10">{t("hero.view_menu")}</span>
+              <div className="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-out" />
+            </button>
+          )}
         </motion.div>
       </div>
     </section>
