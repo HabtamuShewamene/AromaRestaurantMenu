@@ -16,6 +16,7 @@
   },
   "hero": {
     "welcome_to": "Welcome to",
+    "brand_name": "Aroma Restaurant",
     "view_menu": "View Menu"
   },
   "home": {
@@ -36,6 +37,20 @@
     "location_value": "Debre Birhan, Tebasse Gebeyehu Building, 1st Floor",
     "order_online_label": "Dine-in & Takeaway",
     "order_online_value": "Instant QR table ordering & pickup ready in minutes"
+  },
+  "brand": {
+    "name": "AROMA",
+    "subtitle": "Restaurant",
+    "full_name": "Aroma Restaurant"
+  },
+  "footer": {
+    "description": "Experience exceptional gourmet dining, handcrafted beverages, and unforgettable culinary craftsmanship in an atmosphere of luxury and comfort.",
+    "open_daily": "Open Daily: 08:00 AM – 11:30 PM",
+    "contact_heading": "Contact & Location",
+    "address_line1": "Debre Birhan, Tebasse Gebeyehu",
+    "address_line2": "Building, 1st Floor",
+    "rights": "© {year} Aroma Restaurant. All rights reserved.",
+    "crafted": "Crafted for fine culinary experiences."
   },
   "menu": {
     "our_menu": "Our Menu",
@@ -93,7 +108,10 @@
     "unable_place_order": "Unable to place order right now.",
     "items": "items",
     "item": "item",
-    "table": "Table"
+    "table": "Table",
+    "modal_eyebrow": "Order Summary",
+    "modal_title": "Your Dining Cart",
+    "modal_subtitle": "Review your selected dishes and send your order directly to the kitchen."
   },
   "table": {
     "welcome": "Welcome to Table",
@@ -140,7 +158,52 @@
       "served_desc": "Delivered to your table. Enjoy your meal!",
       "completed_label": "Completed",
       "completed_desc": "Dining experience completed. Thank you!"
+    },
+    "status": {
+      "NEW": "NEW",
+      "PENDING": "PENDING",
+      "CONFIRMED": "CONFIRMED",
+      "PREPARING": "PREPARING",
+      "READY": "READY",
+      "SERVED": "SERVED",
+      "COMPLETED": "COMPLETED",
+      "CANCELLED": "CANCELLED"
+    },
+    "card": {
+      "takeaway": "Takeaway",
+      "guest_diner": "Guest Diner",
+      "today": "Today",
+      "order_note": "Order Note",
+      "order_items": "Order Items",
+      "total_amount": "Total Amount",
+      "track_live": "Track Live Progress →"
     }
+  },
+  "orders_page": {
+    "eyebrow": "Orders",
+    "title": "Track every order from placed to pickup.",
+    "subtitle": "View your live order status, kitchen progress, and past order history.",
+    "loading_account": "Loading your account...",
+    "loading_orders": "Loading orders...",
+    "sign_in_title": "Sign in to view your order history",
+    "sign_in_subtitle": "Clients can place orders and track their own purchases in real time.",
+    "go_login": "Go To Login",
+    "empty": "No orders yet. Place one from your cart and it will show up here.",
+    "load_error": "Unable to load your orders."
+  },
+  "auth": {
+    "welcome_back": "Welcome Back",
+    "sign_in_subtitle": "Sign in to manage your orders or access your account.",
+    "email": "Email Address",
+    "password": "Password",
+    "sign_in": "Sign In",
+    "no_account": "Don't have an account?",
+    "sign_up_now": "Sign up now",
+    "create_account": "Create Account",
+    "sign_up_subtitle": "Join us to place orders and track your dining experience.",
+    "full_name": "Full Name",
+    "have_account": "Already have an account?",
+    "sign_in_now": "Sign in"
   },
   "admin": {
     "add_item": "Add Item",

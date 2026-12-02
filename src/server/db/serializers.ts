@@ -1,3 +1,5 @@
+import { resolveMenuItemAm } from "@/shared/i18n/aroma-catalog-am";
+
 type OrderWithRelations = {
   id: string;
   userId?: string | null;
@@ -24,6 +26,7 @@ type OrderWithRelations = {
     notes?: string | null;
     item?: {
       name: string;
+      nameAm?: string | null;
     } | null;
   }>;
 };
@@ -44,13 +47,18 @@ export function serializeOrder(order: OrderWithRelations) {
     notes: order.notes ?? null,
     createdAt: order.createdAt.toISOString(),
     updatedAt: order.updatedAt.toISOString(),
-    items: order.items.map((item) => ({
-      id: item.id,
-      itemId: item.itemId,
-      name: item.item?.name ?? "Menu Item",
-      price: item.price,
-      quantity: item.quantity,
-      notes: item.notes ?? null,
-    })),
+    items: order.items.map((item) => {
+      const name = item.item?.name ?? "Menu Item";
+      const { nameAm } = resolveMenuItemAm({ name, nameAm: item.item?.nameAm });
+      return {
+        id: item.id,
+        itemId: item.itemId,
+        name,
+        nameAm,
+        price: item.price,
+        quantity: item.quantity,
+        notes: item.notes ?? null,
+      };
+    }),
   };
 }

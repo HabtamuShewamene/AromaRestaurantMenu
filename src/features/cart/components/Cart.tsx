@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Minus, Plus, Trash2, ShoppingBag, X, Sparkles, MessageSquare } from "lucide-react";
 import { CartItemRecord } from "@/shared/types/app";
 import { useLanguage } from "@/components/providers/LanguageProvider";
+import { translateCategoryNameToAm, translateItemNameToAm } from "@/shared/i18n/aroma-catalog-am";
 
 type CartProps = {
   items: CartItemRecord[];
@@ -116,8 +117,12 @@ export default function Cart({
 
                   {/* Details */}
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-semibold text-foreground truncate">{item.name}</p>
-                    <p className="text-[11px] font-medium text-primary mb-1.5">{item.category}</p>
+                    <p className="text-sm font-semibold text-foreground truncate">
+                      {locale === "am" ? translateItemNameToAm(item.name, item.nameAm) : item.name}
+                    </p>
+                    <p className="text-[11px] font-medium text-primary mb-1.5">
+                      {locale === "am" ? translateCategoryNameToAm(item.category, item.categoryAm) : item.category}
+                    </p>
 
                     {/* Notes */}
                     {item.notes && (

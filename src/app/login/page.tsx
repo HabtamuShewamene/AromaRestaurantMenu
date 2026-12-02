@@ -2,15 +2,17 @@
 
 import { useState } from "react";
 import { signIn } from "next-auth/react";
-import { ChefHat, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useLanguage } from "@/components/providers/LanguageProvider";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const router = useRouter();
+  const { locale, t } = useLanguage();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -30,7 +32,7 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden p-4">
+    <div className={`relative flex min-h-screen items-center justify-center overflow-hidden p-4 ${locale === "am" ? "font-amharic" : ""}`}>
       <div className="absolute top-1/2 left-1/2 -z-10 h-[600px] w-[600px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand-900/10 blur-[100px]" />
 
       <div className="w-full max-w-md">
@@ -40,12 +42,16 @@ export default function LoginPage() {
               <img src="/aroma-logo.png?v=3" alt="Aroma Logo" className="w-full h-full object-contain" />
             </div>
             <div className="flex flex-col text-left">
-              <span className="text-2xl font-bold tracking-tight text-foreground font-playfair">AROMA</span>
-              <span className="text-[9px] tracking-[0.25em] text-primary font-semibold uppercase -mt-1">Restaurant</span>
+              <span className={`text-2xl font-bold tracking-tight text-foreground ${locale === "am" ? "font-amharic" : "font-playfair"}`}>
+                {t("brand.name")}
+              </span>
+              <span className={`text-[9px] text-primary font-semibold -mt-1 ${locale === "am" ? "font-amharic tracking-normal" : "tracking-[0.25em] uppercase"}`}>
+                {t("brand.subtitle")}
+              </span>
             </div>
           </Link>
-          <h1 className="mb-2 text-4xl font-bold">Welcome Back</h1>
-          <p className="text-muted-foreground">Sign in to manage your orders or access admin features.</p>
+          <h1 className="mb-2 text-4xl font-bold">{t("auth.welcome_back")}</h1>
+          <p className="text-muted-foreground">{t("auth.sign_in_subtitle")}</p>
         </div>
 
         <div className="glass-card rounded-[40px] p-10">
@@ -57,7 +63,7 @@ export default function LoginPage() {
             )}
 
             <div className="space-y-2">
-              <label className="ml-1 text-sm font-medium text-muted-foreground">Email Address</label>
+              <label className="ml-1 text-sm font-medium text-muted-foreground">{t("auth.email")}</label>
               <input
                 type="email"
                 value={email}
@@ -69,7 +75,7 @@ export default function LoginPage() {
             </div>
 
             <div className="space-y-2">
-              <label className="ml-1 text-sm font-medium text-muted-foreground">Password</label>
+              <label className="ml-1 text-sm font-medium text-muted-foreground">{t("auth.password")}</label>
               <input
                 type="password"
                 value={password}
@@ -82,16 +88,16 @@ export default function LoginPage() {
 
             <button
               type="submit"
-              className="flex w-full items-center justify-center gap-2 rounded-2xl bg-brand-600 py-4 text-lg font-bold text-primary-foreground transition-all hover:scale-[1.02] hover:bg-brand-700 active:scale-[0.98]"
+              className="flex w-full items-center justify-center gap-2 rounded-2xl bg-primary py-4 text-lg font-bold text-primary-foreground transition-all hover:scale-[1.02] hover:bg-primary/90 active:scale-[0.98] cursor-pointer"
             >
-              Sign In <ArrowRight className="h-5 w-5" />
+              {t("auth.sign_in")} <ArrowRight className="h-5 w-5" />
             </button>
           </form>
 
           <div className="mt-8 text-center text-sm text-muted-foreground">
-            Don&apos;t have an account?{" "}
+            {t("auth.no_account")}{" "}
             <Link href="/signup" className="font-bold text-primary hover:underline">
-              Sign up now
+              {t("auth.sign_up_now")}
             </Link>
           </div>
         </div>

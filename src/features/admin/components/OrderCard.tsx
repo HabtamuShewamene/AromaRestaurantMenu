@@ -1,3 +1,6 @@
+"use client";
+
+import Link from "next/link";
 import { OrderRecord, OrderStatus } from "@/shared/types/app";
 import {
   Utensils,
@@ -11,10 +14,14 @@ import {
   User,
   ChevronDown,
 } from "lucide-react";
+import { useLanguage } from "@/components/providers/LanguageProvider";
+import { translateItemNameToAm } from "@/shared/i18n/aroma-catalog-am";
 
 type OrderCardProps = {
   order: OrderRecord;
   onUpdateStatus?: (id: string, status: OrderStatus) => void;
+  localize?: boolean;
+  detailHref?: string;
 };
 
 const STATUS_LIST: OrderStatus[] = [
@@ -87,7 +94,10 @@ const NEXT_STAGE_MAP: Record<
   SERVED: { nextStatus: "COMPLETED", label: "Complete Order", icon: CheckCheck },
 };
 
-function formatOrderTimestamp(createdAt: string): { time: string; day: string } {
+function formatOrderTimestamp(
+  createdAt: string,
+  todayLabel: string
+): { time: string; day: string } {
   const date = new Date(createdAt);
   const now = new Date();
   const isToday =
@@ -98,12 +108,20 @@ function formatOrderTimestamp(createdAt: string): { time: string; day: string } 
   return {
     time: date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
     day: isToday
-      ? "Today"
+      ? todayLabel
       : date.toLocaleDateString([], { month: "short", day: "numeric" }),
   };
 }
 
-export default function OrderCard({ order, onUpdateStatus }: OrderCardProps) {
+export default function OrderCard({
+  order,
+  onUpdateStatus,
+  localize = false,
+  detailHref,
+}: OrderCardProps) {
+  const { locale, t } = useLanguage();
+  const useAm = localize && locale === "am";
+
   const normStatus = order.status.toUpperCase() as OrderStatus;
   const style = STATUS_STYLES[normStatus] ?? {
     accentBar: "bg-border",
@@ -111,11 +129,24 @@ export default function OrderCard({ order, onUpdateStatus }: OrderCardProps) {
     dot: "bg-muted-foreground",
   };
   const nextStage = NEXT_STAGE_MAP[normStatus] ?? null;
-  const { time, day } = formatOrderTimestamp(order.createdAt);
+  const { time, day } = formatOrderTimestamp(
+    order.createdAt,
+    useAm ? t("order.card.today") : "Today"
+  );
   const totalItemsCount = order.items.reduce((sum, item) => sum + item.quantity, 0);
+  const currency = useAm ? "ብር" : "ETB";
+  const statusDisplay = useAm
+    ? t(`order.status.${normStatus}`) === `order.status.${normStatus}`
+      ? normStatus
+      : t(`order.status.${normStatus}`)
+    : normStatus;
 
   return (
-    <article className="bg-card rounded-3xl border border-border overflow-hidden flex flex-col justify-between shadow-xs hover:border-primary/40 hover:shadow-md transition-all">
+    <article
+      className={`bg-card rounded-3xl border border-border overflow-hidden flex flex-col justify-between shadow-xs hover:border-primary/40 hover:shadow-md transition-all ${
+        useAm ? "font-amharic" : ""
+      }`}
+    >
       {/* Branded Status Accent Bar */}
       <div className={`h-1.5 w-full ${style.accentBar}`} />
 
@@ -130,12 +161,12 @@ export default function OrderCard({ order, onUpdateStatus }: OrderCardProps) {
             {order.tableNumber ? (
               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-primary/12 border border-primary/25 text-primary text-[11px] font-bold whitespace-nowrap">
                 <Utensils className="w-3 h-3" />
-                Table {order.tableNumber}
+                {useAm ? `${t("cart.table")} ${order.tableNumber}` : `Table ${order.tableNumber}`}
               </span>
             ) : (
               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-secondary border border-border text-foreground/85 text-[11px] font-bold whitespace-nowrap">
                 <ShoppingBag className="w-3 h-3 text-primary" />
-                Takeaway
+                {useAm ? t("order.card.takeaway") : "Takeaway"}
               </span>
             )}
           </div>
@@ -144,7 +175,7 @@ export default function OrderCard({ order, onUpdateStatus }: OrderCardProps) {
             className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider rounded-full border shrink-0 ${style.badge}`}
           >
             <span className={`w-1.5 h-1.5 rounded-full ${style.dot}`} />
-            {normStatus}
+            {statusDisplay}
           </span>
         </div>
 
@@ -156,7 +187,7 @@ export default function OrderCard({ order, onUpdateStatus }: OrderCardProps) {
             </div>
             <div className="min-w-0">
               <h3 className="text-sm font-bold text-foreground truncate">
-                {order.customerName || "Guest Diner"}
+                {order.customerName || (useAm ? t("order.card.guest_diner") : "Guest Diner")}
               </h3>
               {order.customerPhone && (
                 <a
@@ -188,7 +219,7 @@ export default function OrderCard({ order, onUpdateStatus }: OrderCardProps) {
               <MessageSquare className="w-3.5 h-3.5 mt-0.5 shrink-0 text-amber-600 dark:text-amber-400" />
               <div>
                 <span className="font-bold text-[10px] uppercase tracking-wider text-amber-600 dark:text-amber-400 block mb-0.5">
-                  Order Note
+                  {useAm ? t("order.card.order_note") : "Order Note"}
                 </span>
                 <p className="italic leading-snug">&ldquo;{order.notes}&rdquo;</p>
               </div>
@@ -198,10 +229,17 @@ export default function OrderCard({ order, onUpdateStatus }: OrderCardProps) {
 
         <div className="flex items-center justify-between">
           <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-            Order Items
+            {useAm ? t("order.card.order_items") : "Order Items"}
           </span>
           <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-secondary text-muted-foreground">
-            {totalItemsCount} {totalItemsCount === 1 ? "item" : "items"}
+            {totalItemsCount}{" "}
+            {useAm
+              ? totalItemsCount === 1
+                ? t("cart.item")
+                : t("cart.items")
+              : totalItemsCount === 1
+              ? "item"
+              : "items"}
           </span>
         </div>
 
@@ -214,11 +252,11 @@ export default function OrderCard({ order, onUpdateStatus }: OrderCardProps) {
                     {item.quantity}x
                   </span>
                   <span className="text-sm font-semibold text-foreground leading-snug">
-                    {item.name}
+                    {useAm ? translateItemNameToAm(item.name, item.nameAm) : item.name}
                   </span>
                 </div>
                 <span className="font-mono text-xs font-bold text-muted-foreground whitespace-nowrap shrink-0 pt-0.5 tabular-nums">
-                  {(item.price * item.quantity).toFixed(2)} ETB
+                  {(item.price * item.quantity).toFixed(2)} {currency}
                 </span>
               </div>
 
@@ -237,12 +275,21 @@ export default function OrderCard({ order, onUpdateStatus }: OrderCardProps) {
       <div className="px-5 py-4 bg-secondary/35 border-t border-border space-y-3">
         <div className="flex items-baseline justify-between gap-2">
           <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground whitespace-nowrap">
-            Total Amount
+            {useAm ? t("order.card.total_amount") : "Total Amount"}
           </span>
           <span className="font-mono font-black text-primary text-lg sm:text-xl whitespace-nowrap tabular-nums">
-            {order.totalAmount.toFixed(2)} ETB
+            {order.totalAmount.toFixed(2)} {currency}
           </span>
         </div>
+
+        {detailHref && (
+          <Link
+            href={detailHref}
+            className="w-full py-2.5 rounded-xl bg-primary/12 border border-primary/25 text-primary font-bold text-xs tracking-wide hover:bg-primary hover:text-primary-foreground transition-colors flex items-center justify-center"
+          >
+            {useAm ? t("order.card.track_live") : "Track Live Progress →"}
+          </Link>
+        )}
 
         {onUpdateStatus && (
           <div className="space-y-2.5">

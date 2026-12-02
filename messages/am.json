@@ -16,6 +16,7 @@
   },
   "hero": {
     "welcome_to": "እንኳን ደህና መጡ",
+    "brand_name": "አሮማ ሬስቶራንት",
     "view_menu": "ምናሌ ይመልከቱ"
   },
   "home": {
@@ -36,6 +37,20 @@
     "location_value": "ደብረ ብርሃን፣ ተባሰ ገበየሁ ሕንፃ፣ 1ኛ ፎቅ",
     "order_online_label": "በቦታው እና መውሰጃ",
     "order_online_value": "በQR ኮድ ፈጣን ትዕዛዝ እና ትኩስ አገልግሎት"
+  },
+  "brand": {
+    "name": "አሮማ",
+    "subtitle": "ሬስቶራንት",
+    "full_name": "አሮማ ሬስቶራንት"
+  },
+  "footer": {
+    "description": "ምርጥ ምግቦችን፣ ትኩስ መጠጦችን እና የማይረሳ የምግብ ተሞክሮን ምቹ እና ውብ በሆነ ሁኔታ ይደሰቱ።",
+    "open_daily": "በየቀኑ ክፍት: ከጠዋቱ 2:00 – ከምሽቱ 5:30",
+    "contact_heading": "አድራሻ እና መገኛ",
+    "address_line1": "ደብረ ብርሃን፣ ተባሰ ገበየሁ",
+    "address_line2": "ሕንፃ፣ 1ኛ ፎቅ",
+    "rights": "© {year} አሮማ ሬስቶራንት። መብቱ በህግ የተጠበቀ ነው።",
+    "crafted": "ለላቀ የምግብ ተሞክሮ በጥራት የተዘጋጀ።"
   },
   "menu": {
     "our_menu": "የእኛ ምናሌ",
@@ -93,7 +108,10 @@
     "unable_place_order": "ትዕዛዙን አሁን ማስገባት አልተቻለም።",
     "items": "ምግቦች",
     "item": "ምግብ",
-    "table": "ጠረጴዛ"
+    "table": "ጠረጴዛ",
+    "modal_eyebrow": "የትዕዛዝ ማጠቃለያ",
+    "modal_title": "የመመገቢያ ዘንቢልዎ",
+    "modal_subtitle": "የመረጧቸውን ምግቦች ይገምግሙ እና ትዕዛዝዎን በቀጥታ ወደ ኩሽና ይላኩ።"
   },
   "table": {
     "welcome": "እንኳን ደህና መጡ! ጠረጴዛ",
@@ -140,7 +158,52 @@
       "served_desc": "ወደ ጠረጴዛዎ ቀርቧል። ምግብዎን ይደሰቱ!",
       "completed_label": "ተጠናቋል",
       "completed_desc": "ምግብ ቤቱን ስለጎበኙን እናመሰግናለን!"
+    },
+    "status": {
+      "NEW": "አዲስ",
+      "PENDING": "በመጠባበቅ ላይ",
+      "CONFIRMED": "ተረጋግጧል",
+      "PREPARING": "እየተዘጋጀ ነው",
+      "READY": "ዝግጁ",
+      "SERVED": "ቀርቧል",
+      "COMPLETED": "ተጠናቋል",
+      "CANCELLED": "ተሰርዟል"
+    },
+    "card": {
+      "takeaway": "መውሰጃ",
+      "guest_diner": "እንግዳ ደንበኛ",
+      "today": "ዛሬ",
+      "order_note": "የትዕዛዝ ማስታወሻ",
+      "order_items": "የታዘዙ ምግቦች",
+      "total_amount": "ጠቅላላ ክፍያ",
+      "track_live": "ቀጥታ ሂደቱን ይከታተሉ →"
     }
+  },
+  "orders_page": {
+    "eyebrow": "ትዕዛዞች",
+    "title": "እያንዳንዱን ትዕዛዝ ከተላከበት እስከ መጨረሻ ይከታተሉ።",
+    "subtitle": "የትዕዛዝዎን ቀጥታ ሁኔታ፣ የኩሽና ሂደት እና የቀድሞ ትዕዛዞችዎን እዚህ ይመልከቱ።",
+    "loading_account": "መለያዎን በመጫን ላይ...",
+    "loading_orders": "ትዕዛዞችን በመጫን ላይ...",
+    "sign_in_title": "የትዕዛዝ ታሪክዎን ለማየት ይግቡ",
+    "sign_in_subtitle": "ደንበኞች ትዕዛዝ ማስገባት እና የራሳቸውን ትዕዛዝ በቀጥታ መከታተል ይችላሉ።",
+    "go_login": "ወደ መግቢያ ገጽ ይሂዱ",
+    "empty": "እስካሁን ምንም ትዕዛዝ የለም። ከዘንቢልዎ ትዕዛዝ ሲያስገቡ እዚህ ይታያል።",
+    "load_error": "ትዕዛዞችዎን ማምጣት አልተቻለም።"
+  },
+  "auth": {
+    "welcome_back": "እንኳን በደህና ተመለሱ",
+    "sign_in_subtitle": "ትዕዛዞችዎን ለመከታተል ወይም ወደ መለያዎ ለመግባት ይግቡ።",
+    "email": "ኢሜይል አድራሻ",
+    "password": "የይለፍ ቃል",
+    "sign_in": "ግባ",
+    "no_account": "መለያ የለዎትም?",
+    "sign_up_now": "አሁን ይመዝገቡ",
+    "create_account": "መለያ ይፍጠሩ",
+    "sign_up_subtitle": "ትዕዛዞችን ለማስገባት እና የምግብ ተሞክሮዎን ለመከታተል ይቀላቀሉን።",
+    "full_name": "ሙሉ ስም",
+    "have_account": "ቀድሞውኑ መለያ አለዎት?",
+    "sign_in_now": "ግባ"
   },
   "admin": {
     "add_item": "አዲስ አክል",

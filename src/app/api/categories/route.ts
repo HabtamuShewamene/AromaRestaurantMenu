@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/server/db/prisma";
 import { isAdminRequest } from "@/server/auth/session";
 import { slugify } from "@/shared/utils/slugify";
+import { resolveCategoryAm, resolveMenuItemAm } from "@/shared/i18n/aroma-catalog-am";
 
 export async function GET() {
   try {
@@ -10,7 +11,18 @@ export async function GET() {
         menuItems: true,
       },
     });
-    return NextResponse.json(categories);
+    const localizedCategories = categories.map((cat) => {
+      const catAm = resolveCategoryAm(cat);
+      return {
+        ...cat,
+        ...catAm,
+        menuItems: cat.menuItems.map((mi) => ({
+          ...mi,
+          ...resolveMenuItemAm(mi),
+        })),
+      };
+    });
+    return NextResponse.json(localizedCategories);
   } catch (error) {
     return NextResponse.json({ message: "Failed to fetch categories", error }, { status: 500 });
   }

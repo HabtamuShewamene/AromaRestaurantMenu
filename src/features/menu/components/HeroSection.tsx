@@ -95,11 +95,11 @@ export default function HeroSection({ mode = "compact", ctaHref }: HeroSectionPr
           transition={{ duration: 0.6, ease: "easeOut" }}
           className="flex flex-col items-center mb-3 sm:mb-4"
         >
-          <p className="text-[10px] sm:text-xs uppercase tracking-[0.3em] text-[#A3E635] font-semibold mb-1 drop-shadow-sm">
+          <p className={`text-[10px] sm:text-xs uppercase tracking-[0.3em] text-[#A3E635] font-semibold mb-1 drop-shadow-sm ${locale === "am" ? "font-amharic tracking-normal" : ""}`}>
             {t("hero.welcome_to")}
           </p>
-          <h1 className="font-playfair text-3xl sm:text-4xl md:text-5xl font-bold text-white tracking-wide text-center drop-shadow-[0_2px_14px_rgba(0,0,0,0.75)]">
-            {restaurant.name}
+          <h1 className={`text-3xl sm:text-4xl md:text-5xl font-bold text-white tracking-wide text-center drop-shadow-[0_2px_14px_rgba(0,0,0,0.75)] ${locale === "am" ? "font-amharic" : "font-playfair"}`}>
+            {t("hero.brand_name")}
           </h1>
         </motion.div>
 

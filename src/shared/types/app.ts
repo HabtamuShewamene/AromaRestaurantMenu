@@ -61,10 +61,12 @@ export type CartItemRecord = {
   id: string;
   itemId: string;
   name: string;
+  nameAm?: string | null;
   price: number;
   quantity: number;
   image?: string | null;
   category: string;
+  categoryAm?: string | null;
   isAvailable: boolean;
   notes?: string;
 };
@@ -158,6 +160,7 @@ export type OrderItemRecord = {
   id: string;
   itemId: string;
   name: string;
+  nameAm?: string | null;
   price: number;
   quantity: number;
   notes?: string | null;

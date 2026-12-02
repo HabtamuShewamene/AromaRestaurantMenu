@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 import { signIn } from "next-auth/react";
-import { ChefHat, ArrowRight, CheckCircle2 } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useLanguage } from "@/components/providers/LanguageProvider";
 
 export default function SignupPage() {
   const [name, setName] = useState("");
@@ -13,6 +14,7 @@ export default function SignupPage() {
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
+  const { locale, t } = useLanguage();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -32,7 +34,6 @@ export default function SignupPage() {
         throw new Error(data.message || "Failed to create account");
       }
 
-      // Automatically sign in
       const signInResult = await signIn("credentials", {
         email,
         password,
@@ -52,7 +53,7 @@ export default function SignupPage() {
   };
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden p-4">
+    <div className={`relative flex min-h-screen items-center justify-center overflow-hidden p-4 ${locale === "am" ? "font-amharic" : ""}`}>
       <div className="absolute top-1/2 left-1/2 -z-10 h-[600px] w-[600px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand-900/10 blur-[100px]" />
 
       <div className="w-full max-w-md">
@@ -62,12 +63,16 @@ export default function SignupPage() {
               <img src="/aroma-logo.png?v=3" alt="Aroma Logo" className="w-full h-full object-contain" />
             </div>
             <div className="flex flex-col text-left">
-              <span className="text-2xl font-bold tracking-tight text-foreground font-playfair">AROMA</span>
-              <span className="text-[9px] tracking-[0.25em] text-primary font-semibold uppercase -mt-1">Restaurant</span>
+              <span className={`text-2xl font-bold tracking-tight text-foreground ${locale === "am" ? "font-amharic" : "font-playfair"}`}>
+                {t("brand.name")}
+              </span>
+              <span className={`text-[9px] text-primary font-semibold -mt-1 ${locale === "am" ? "font-amharic tracking-normal" : "tracking-[0.25em] uppercase"}`}>
+                {t("brand.subtitle")}
+              </span>
             </div>
           </Link>
-          <h1 className="mb-2 text-4xl font-bold">Create Account</h1>
-          <p className="text-muted-foreground">Join us to place orders and track your dining experience.</p>
+          <h1 className="mb-2 text-4xl font-bold">{t("auth.create_account")}</h1>
+          <p className="text-muted-foreground">{t("auth.sign_up_subtitle")}</p>
         </div>
 
         <div className="glass-card rounded-[40px] p-10">
@@ -79,7 +84,7 @@ export default function SignupPage() {
             )}
 
             <div className="space-y-2">
-              <label className="ml-1 text-sm font-medium text-muted-foreground">Full Name</label>
+              <label className="ml-1 text-sm font-medium text-muted-foreground">{t("auth.full_name")}</label>
               <input
                 type="text"
                 value={name}
@@ -91,7 +96,7 @@ export default function SignupPage() {
             </div>
 
             <div className="space-y-2">
-              <label className="ml-1 text-sm font-medium text-muted-foreground">Email Address</label>
+              <label className="ml-1 text-sm font-medium text-muted-foreground">{t("auth.email")}</label>
               <input
                 type="email"
                 value={email}
@@ -103,7 +108,7 @@ export default function SignupPage() {
             </div>
 
             <div className="space-y-2">
-              <label className="ml-1 text-sm font-medium text-muted-foreground">Password</label>
+              <label className="ml-1 text-sm font-medium text-muted-foreground">{t("auth.password")}</label>
               <input
                 type="password"
                 value={password}
@@ -118,16 +123,16 @@ export default function SignupPage() {
             <button
               type="submit"
               disabled={isLoading}
-              className="flex w-full items-center justify-center gap-2 rounded-2xl bg-brand-600 py-4 text-lg font-bold text-primary-foreground transition-all hover:scale-[1.02] hover:bg-primary active:scale-[0.98] disabled:opacity-50"
+              className="flex w-full items-center justify-center gap-2 rounded-2xl bg-primary py-4 text-lg font-bold text-primary-foreground transition-all hover:scale-[1.02] hover:bg-primary/90 active:scale-[0.98] disabled:opacity-50 cursor-pointer"
             >
-              {isLoading ? "Creating Account..." : "Create Account"} <ArrowRight className="h-5 w-5" />
+              {isLoading ? "..." : t("auth.create_account")} <ArrowRight className="h-5 w-5" />
             </button>
           </form>
 
           <div className="mt-8 text-center text-sm text-muted-foreground">
-            Already have an account?{" "}
+            {t("auth.have_account")}{" "}
             <Link href="/login" className="font-bold text-primary hover:underline">
-              Sign In
+              {t("auth.sign_in_now")}
             </Link>
           </div>
         </div>

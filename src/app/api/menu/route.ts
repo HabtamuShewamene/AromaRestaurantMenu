@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/server/db/prisma";
 import { isAdminRequest } from "@/server/auth/session";
 import { slugify } from "@/shared/utils/slugify";
+import { resolveCategoryAm, resolveMenuItemAm } from "@/shared/i18n/aroma-catalog-am";
 
 export async function GET() {
   try {
@@ -22,8 +23,12 @@ export async function GET() {
 
     const itemsWithStats = items.map((item) => {
       const itemStats = stats.find((s) => s.itemId === item.id);
+      const itemAm = resolveMenuItemAm(item);
+      const catAm = item.category ? resolveCategoryAm(item.category) : null;
       return {
         ...item,
+        ...itemAm,
+        category: item.category ? { ...item.category, ...catAm } : item.category,
         averageRating: itemStats?._avg.rating ? parseFloat(itemStats._avg.rating.toFixed(1)) : 0,
         totalReviews: itemStats?._count.rating || 0,
       };

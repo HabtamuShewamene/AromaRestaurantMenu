@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { User, ChefHat, Menu as MenuIcon, X, ShoppingBag, Shield, LogOut } from "lucide-react";
+import { User, ChefHat, Menu as MenuIcon, X, ShoppingBag, Shield, LogOut, Globe } from "lucide-react";
 import { useState } from "react";
 import { signOut, useSession } from "next-auth/react";
 import { useCart } from "@/components/providers/CartProvider";
@@ -36,11 +36,11 @@ export default function Navbar() {
               <img src="/aroma-logo.png?v=3" alt="Aroma Logo" className="w-full h-full object-contain" />
             </div>
             <div className="flex flex-col">
-              <span className="text-xl font-bold tracking-tight text-foreground font-playfair group-hover:text-primary transition-colors">
-                AROMA
+              <span className={`text-xl font-bold tracking-tight text-foreground group-hover:text-primary transition-colors ${locale === "am" ? "font-amharic" : "font-playfair"}`}>
+                {t("brand.name")}
               </span>
-              <span className="text-[10px] tracking-[0.25em] text-primary font-semibold uppercase -mt-1">
-                Restaurant
+              <span className={`text-[10px] text-primary font-semibold -mt-1 ${locale === "am" ? "font-amharic tracking-normal" : "tracking-[0.25em] uppercase"}`}>
+                {t("brand.subtitle")}
               </span>
             </div>
           </Link>
@@ -78,13 +78,35 @@ export default function Navbar() {
 
           {/* Right Utility Actions (Uniform h-10 rounded-xl buttons) */}
           <div className="hidden md:flex items-center gap-2.5 shrink-0">
-            <button
-              onClick={() => setLocale(locale === "en" ? "am" : "en")}
-              className="h-10 px-3 flex items-center justify-center rounded-xl bg-secondary/70 border border-border text-xs font-bold text-foreground hover:border-primary/40 hover:text-primary transition-all cursor-pointer"
-              title="Toggle Language"
+            <div
+              className="h-10 p-1 flex items-center gap-0.5 rounded-xl bg-secondary/70 border border-border"
+              role="group"
+              aria-label="Language switcher"
             >
-              {locale === "en" ? "AM" : "EN"}
-            </button>
+              <Globe className="w-3.5 h-3.5 text-muted-foreground ml-1.5 mr-1 shrink-0" />
+              <button
+                type="button"
+                onClick={() => setLocale("en")}
+                className={`h-full px-2.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                  locale === "en"
+                    ? "bg-primary text-primary-foreground shadow-xs"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                EN
+              </button>
+              <button
+                type="button"
+                onClick={() => setLocale("am")}
+                className={`h-full px-2.5 rounded-lg text-xs font-bold font-amharic transition-all cursor-pointer ${
+                  locale === "am"
+                    ? "bg-primary text-primary-foreground shadow-xs"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                አማ
+              </button>
+            </div>
 
             <ThemeToggle />
 
@@ -134,13 +156,34 @@ export default function Navbar() {
 
           {/* Mobile Actions (Uniform h-10 rounded-xl) */}
           <div className="flex items-center gap-2 md:hidden">
-            <button
-              onClick={() => setLocale(locale === "en" ? "am" : "en")}
-              className="h-10 px-2.5 flex items-center justify-center rounded-xl bg-secondary/70 border border-border text-xs font-bold text-foreground hover:text-primary transition-colors cursor-pointer"
-              aria-label="Toggle Language"
+            <div
+              className="h-10 p-1 flex items-center gap-0.5 rounded-xl bg-secondary/70 border border-border"
+              role="group"
+              aria-label="Language switcher"
             >
-              {locale === "en" ? "AM" : "EN"}
-            </button>
+              <button
+                type="button"
+                onClick={() => setLocale("en")}
+                className={`h-full px-2 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${
+                  locale === "en"
+                    ? "bg-primary text-primary-foreground"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                EN
+              </button>
+              <button
+                type="button"
+                onClick={() => setLocale("am")}
+                className={`h-full px-2 rounded-lg text-[11px] font-bold font-amharic transition-all cursor-pointer ${
+                  locale === "am"
+                    ? "bg-primary text-primary-foreground"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                አማ
+              </button>
+            </div>
             <ThemeToggle />
             <button
               onClick={() => setIsCartOpen(true)}

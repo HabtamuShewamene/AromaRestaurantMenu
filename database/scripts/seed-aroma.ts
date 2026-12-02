@@ -1,4 +1,10 @@
 import prisma from "../../src/server/db/prisma";
+import { CATEGORY_AM_CATALOG, MENU_ITEM_AM_CATALOG } from "../../src/shared/i18n/aroma-catalog-am";
+
+const withCatAm = (cat: { name: string; slug: string; description: string; image: string; orderIndex: number }) => {
+  const am = CATEGORY_AM_CATALOG[cat.name.toLowerCase()];
+  return { ...cat, nameAm: am?.nameAm ?? null, descriptionAm: am?.descriptionAm ?? null };
+};
 
 async function main() {
   console.log("Seeding 44 Aroma Restaurant items from TikTok...");
@@ -12,20 +18,20 @@ async function main() {
   console.log("Cleared old data");
 
   const cats = {
-    main:   await prisma.category.create({ data: { name: "Main Dishes",          slug: "main-dishes",          description: "Signature Aroma main course dishes — grilled, roasted & braised", image: "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=800&q=80", orderIndex: 1 } }),
-    pasta:  await prisma.category.create({ data: { name: "Pasta & Italian",      slug: "pasta-italian",        description: "Authentic Italian pasta, lasagna & spaghetti",                 image: "https://images.unsplash.com/photo-1555949258-eb67b1ef0ceb?w=800&q=80", orderIndex: 2 } }),
-    pizza:  await prisma.category.create({ data: { name: "Pizza",                slug: "pizza",                description: "Stone-baked artisan pizzas",                                   image: "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=800&q=80", orderIndex: 3 } }),
-    burger: await prisma.category.create({ data: { name: "Burgers",              slug: "burgers",              description: "Gourmet smash burgers & crispy chicken burgers",                image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=800&q=80", orderIndex: 4 } }),
-    sand:   await prisma.category.create({ data: { name: "Sandwiches & Wraps",   slug: "sandwiches-wraps",     description: "Club sandwiches, wraps & toasted bites",                       image: "https://images.unsplash.com/photo-1528736235302-52922df5c122?w=800&q=80", orderIndex: 5 } }),
-    salad:  await prisma.category.create({ data: { name: "Salads",               slug: "salads",               description: "Fresh garden salads & light healthy bites",                    image: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=800&q=80", orderIndex: 6 } }),
-    sea:    await prisma.category.create({ data: { name: "Seafood & Fish",        slug: "seafood-fish",         description: "Whole fish, grilled fillets & fish and chips",                 image: "https://images.unsplash.com/photo-1565680018434-b513d5e5fd47?w=800&q=80", orderIndex: 7 } }),
-    drink:  await prisma.category.create({ data: { name: "Drinks & Mocktails",   slug: "drinks-mocktails",     description: "Iced coffees, mocktails, smoothies & frappes",                 image: "https://images.unsplash.com/photo-1497534446932-c925b458314e?w=800&q=80", orderIndex: 8 } }),
-    des:    await prisma.category.create({ data: { name: "Cakes & Desserts",      slug: "cakes-desserts",       description: "Celebration cakes, pastries & torta cakes",                   image: "https://images.unsplash.com/photo-1587248720327-8eb72564be1e?w=800&q=80", orderIndex: 9 } }),
-    bfast:  await prisma.category.create({ data: { name: "Breakfast",             slug: "breakfast",            description: "Full breakfast platters, omelettes & morning bites",           image: "https://images.unsplash.com/photo-1533089860892-a7c6f0a88666?w=800&q=80", orderIndex: 10 } }),
+    main:   await prisma.category.create({ data: withCatAm({ name: "Main Dishes",          slug: "main-dishes",          description: "Signature Aroma main course dishes — grilled, roasted & braised", image: "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=800&q=80", orderIndex: 1 }) }),
+    pasta:  await prisma.category.create({ data: withCatAm({ name: "Pasta & Italian",      slug: "pasta-italian",        description: "Authentic Italian pasta, lasagna & spaghetti",                 image: "https://images.unsplash.com/photo-1555949258-eb67b1ef0ceb?w=800&q=80", orderIndex: 2 }) }),
+    pizza:  await prisma.category.create({ data: withCatAm({ name: "Pizza",                slug: "pizza",                description: "Stone-baked artisan pizzas",                                   image: "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=800&q=80", orderIndex: 3 }) }),
+    burger: await prisma.category.create({ data: withCatAm({ name: "Burgers",              slug: "burgers",              description: "Gourmet smash burgers & crispy chicken burgers",                image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=800&q=80", orderIndex: 4 }) }),
+    sand:   await prisma.category.create({ data: withCatAm({ name: "Sandwiches & Wraps",   slug: "sandwiches-wraps",     description: "Club sandwiches, wraps & toasted bites",                       image: "https://images.unsplash.com/photo-1528736235302-52922df5c122?w=800&q=80", orderIndex: 5 }) }),
+    salad:  await prisma.category.create({ data: withCatAm({ name: "Salads",               slug: "salads",               description: "Fresh garden salads & light healthy bites",                    image: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=800&q=80", orderIndex: 6 }) }),
+    sea:    await prisma.category.create({ data: withCatAm({ name: "Seafood & Fish",        slug: "seafood-fish",         description: "Whole fish, grilled fillets & fish and chips",                 image: "https://images.unsplash.com/photo-1565680018434-b513d5e5fd47?w=800&q=80", orderIndex: 7 }) }),
+    drink:  await prisma.category.create({ data: withCatAm({ name: "Drinks & Mocktails",   slug: "drinks-mocktails",     description: "Iced coffees, mocktails, smoothies & frappes",                 image: "https://images.unsplash.com/photo-1497534446932-c925b458314e?w=800&q=80", orderIndex: 8 }) }),
+    des:    await prisma.category.create({ data: withCatAm({ name: "Cakes & Desserts",      slug: "cakes-desserts",       description: "Celebration cakes, pastries & torta cakes",                   image: "https://images.unsplash.com/photo-1587248720327-8eb72564be1e?w=800&q=80", orderIndex: 9 }) }),
+    bfast:  await prisma.category.create({ data: withCatAm({ name: "Breakfast",             slug: "breakfast",            description: "Full breakfast platters, omelettes & morning bites",           image: "https://images.unsplash.com/photo-1533089860892-a7c6f0a88666?w=800&q=80", orderIndex: 10 }) }),
   };
   console.log("Created 10 categories");
 
-  await prisma.menuItem.createMany({ data: [
+  const rawItems = [
     // ─── MAIN DISHES ───────────────────────────────────────────────────────────
     { name: "Aroma Glazed Chicken & Rice",          categoryId: cats.main.id,   price: 380, description: "Golden-glazed half chicken on aromatic saffron rice with fresh salad and citrus.",         image: "https://images.unsplash.com/photo-1598103442097-8b74394b95c2?w=800&q=80",  videoUrl: "https://www.tiktok.com/@aromarestaurantdb/video/7683077261192432904",        isFeatured: true,  rating: 4.9, viewCount: 420, allergens: [], isAvailable: true },
     { name: "Aroma Braised Beef & Rice",            categoryId: cats.main.id,   price: 420, description: "Slow-braised premium beef in rich herb sauce served with fragrant rice.",                  image: "https://images.unsplash.com/photo-1544025162-d76694265947?w=800&q=80",  videoUrl: "https://www.tiktok.com/@aromarestaurantdb/video/7678576493957631239",        isFeatured: true,  rating: 4.8, viewCount: 380, allergens: [], isAvailable: true },
@@ -89,7 +95,18 @@ async function main() {
     { name: "Special Breakfast Platter",            categoryId: cats.bfast.id,  price: 270, description: "Hearty breakfast platter with scrambled eggs, smoked meats, grilled vegetables and bread.", image: "https://images.unsplash.com/photo-1490645935967-10de6ba17061?w=800&q=80",  videoUrl: "https://www.tiktok.com/@aromarestaurantdb/photo/7673816943488552200",        isFeatured: false, rating: 4.7, viewCount: 220, allergens: ["Gluten","Dairy","Eggs"], isAvailable: true },
     { name: "Ethiopian Traditional Omelette",      categoryId: cats.bfast.id,  price: 180, description: "Classic Ethiopian-style spiced omelette with berbere herbs, served with fresh injera bread.", image: "https://images.unsplash.com/photo-1525351484163-7529414344d8?w=800&q=80",  videoUrl: "https://www.tiktok.com/@aromarestaurantdb/video/7663809034637675784",        isFeatured: false, rating: 4.6, viewCount: 160, allergens: ["Eggs"], vegetarian: true, isAvailable: true },
     { name: "Cheesy Garlic Bread Breakfast",        categoryId: cats.bfast.id,  price: 140, description: "Thick-cut artisan bread toasted with garlic butter and melted mozzarella. Perfect start.",   image: "https://images.unsplash.com/photo-1619096252214-ef06c45683e3?w=800&q=80",  videoUrl: "https://www.tiktok.com/@aromarestaurantdb/photo/7664901862109252872",        isFeatured: false, rating: 4.5, viewCount: 130, allergens: ["Gluten","Dairy"], vegetarian: true, isAvailable: true },
-  ]});
+  ];
+
+  await prisma.menuItem.createMany({
+    data: rawItems.map((item) => {
+      const am = MENU_ITEM_AM_CATALOG[item.name.toLowerCase()];
+      return {
+        ...item,
+        nameAm: am?.nameAm ?? null,
+        descriptionAm: am?.descriptionAm ?? null,
+      };
+    }),
+  });
 
   console.log("Created 44 menu items across 10 categories");
 

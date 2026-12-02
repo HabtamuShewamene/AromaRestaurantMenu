@@ -176,8 +176,8 @@ export default function MenuExplorer({
       {/* ── Clean Compact Menu Page Header (when no Hero is displayed) ── */}
       {showHeader && !showHero && (
         <div className="pt-28 pb-2 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto text-center">
-          <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-primary mb-1">
-            Aroma Restaurant
+          <p className={`text-[11px] font-bold uppercase text-primary mb-1 ${locale === "am" ? "font-amharic tracking-normal" : "tracking-[0.25em]"}`}>
+            {t("brand.full_name")}
           </p>
           <h1 className={`text-3xl sm:text-4xl font-bold text-foreground tracking-tight ${locale === "am" ? "font-amharic" : "font-playfair"}`}>
             {t("menu.our_menu")}

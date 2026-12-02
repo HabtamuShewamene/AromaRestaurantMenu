@@ -95,6 +95,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
       const categoryName =
         typeof item.category === "string" ? item.category : item.category.name;
+      const categoryAm =
+        typeof item.category === "object" && item.category ? item.category.nameAm : undefined;
 
       return [
         ...prev,
@@ -102,10 +104,12 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
           id: (Date.now().toString(36) + Math.random().toString(36).slice(2)),
           itemId: item.id,
           name: item.name,
+          nameAm: item.nameAm,
           price: item.price,
           quantity,
           image: item.image,
           category: categoryName,
+          categoryAm,
           isAvailable: item.isAvailable,
           notes: notes || undefined,
         },

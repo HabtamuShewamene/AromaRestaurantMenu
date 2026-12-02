@@ -16,6 +16,7 @@ import {
 import Link from "next/link";
 import { OrderRecord, OrderStatus } from "@/shared/types/app";
 import { useLanguage } from "@/components/providers/LanguageProvider";
+import { translateItemNameToAm } from "@/shared/i18n/aroma-catalog-am";
 
 type OrderStage = { status: OrderStatus; labelKey: string; descKey: string; icon: React.ElementType };
 
@@ -193,7 +194,7 @@ export default function OrderStatusView({ initialOrder }: { initialOrder: OrderR
               <div className="space-y-1">
                 <p className="font-semibold text-foreground">
                   <span className="text-primary mr-2">{item.quantity}x</span>
-                  {item.name}
+                  {locale === "am" ? translateItemNameToAm(item.name, item.nameAm) : item.name}
                 </p>
 
                 {item.notes && (
