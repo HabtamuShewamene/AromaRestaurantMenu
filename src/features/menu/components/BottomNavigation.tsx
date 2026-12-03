@@ -27,8 +27,8 @@ export default function BottomNavigation() {
     ...(role === "ADMIN"
       ? [{ icon: Shield, labelKey: "navigation.dashboard", href: "/admin/dashboard" }]
       : !session
-      ? [{ icon: User, labelKey: "navigation.login", href: "/login" }]
-      : []),
+        ? [{ icon: User, labelKey: "navigation.login", href: "/login" }]
+        : []),
   ];
 
   const handleClick = (label: string) => {
@@ -37,7 +37,10 @@ export default function BottomNavigation() {
   };
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-50 flex justify-center safe-bottom pb-3 px-3 pointer-events-none md:hidden">
+    <div
+      className="fixed bottom-0 left-0 right-0 z-50 flex justify-center px-3 pointer-events-none md:hidden"
+      style={{ paddingBottom: "max(12px, env(safe-area-inset-bottom, 12px))" }}
+    >
       <motion.nav
         initial={{ y: 80, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
@@ -86,7 +89,7 @@ export default function BottomNavigation() {
                   }`}
                   strokeWidth={isActive ? 2.1 : 1.6}
                 />
-                
+
                 {item.badge !== undefined && item.badge > 0 && (
                   <span className="absolute -top-1.5 -right-2 flex items-center justify-center min-w-[15px] h-[15px] px-1 text-[9px] font-bold text-primary-foreground bg-primary rounded-full shadow-sm">
                     {item.badge}

@@ -1,12 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import Cart from "@/features/cart/components/Cart";
 import { useCart } from "@/components/providers/CartProvider";
 import { useLanguage } from "@/components/providers/LanguageProvider";
-import { Utensils, AlertCircle, MessageSquare } from "lucide-react";
+import { Utensils, AlertCircle, MessageSquare, ArrowRight } from "lucide-react";
 
 export default function CartManager() {
   const router = useRouter();
@@ -18,6 +19,7 @@ export default function CartManager() {
     removeFromCart,
     clearCart,
     tableContext,
+    setIsCartOpen,
   } = useCart();
   const [message, setMessage] = useState("");
   const [isCheckingOut, setIsCheckingOut] = useState(false);
@@ -115,9 +117,19 @@ export default function CartManager() {
       )}
 
       {items.length === 0 ? (
-        <div className="glass-card rounded-3xl p-12 text-center text-muted-foreground space-y-3">
-          <p className={`text-base font-semibold text-foreground ${locale === "am" ? "font-amharic" : ""}`}>{t("cart.empty")}</p>
-          <p className={`text-sm text-muted-foreground ${locale === "am" ? "font-amharic" : ""}`}>{t("cart.empty_sub")}</p>
+        <div className="glass-card rounded-3xl p-8 sm:p-12 text-center text-muted-foreground space-y-4">
+          <div className="space-y-1.5">
+            <p className={`text-base font-semibold text-foreground ${locale === "am" ? "font-amharic" : ""}`}>{t("cart.empty")}</p>
+            <p className={`text-sm text-muted-foreground ${locale === "am" ? "font-amharic" : ""}`}>{t("cart.empty_sub")}</p>
+          </div>
+          <Link
+            href="/menu"
+            onClick={() => setIsCartOpen(false)}
+            className={`inline-flex items-center justify-center gap-2 rounded-full bg-primary px-6 py-2.5 text-xs sm:text-sm font-bold text-primary-foreground hover:bg-primary/90 transition-all shadow-sm ${locale === "am" ? "font-amharic" : ""}`}
+          >
+            <span>{t("hero.view_menu")}</span>
+            <ArrowRight className="w-4 h-4" />
+          </Link>
         </div>
       ) : (
         <div className="space-y-6">
@@ -133,14 +145,14 @@ export default function CartManager() {
                   placeholder={t("cart.your_name")}
                   value={guestName}
                   onChange={(e) => setGuestName(e.target.value)}
-                  className={`bg-background border border-border rounded-xl px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground outline-none focus:border-primary ${locale === "am" ? "font-amharic" : ""}`}
+                  className={`bg-background border border-border rounded-xl px-4 py-2.5 text-base sm:text-sm text-foreground placeholder:text-muted-foreground outline-none focus:border-primary ${locale === "am" ? "font-amharic" : ""}`}
                 />
                 <input
                   type="tel"
                   placeholder={t("cart.phone_number")}
                   value={guestPhone}
                   onChange={(e) => setGuestPhone(e.target.value)}
-                  className={`bg-background border border-border rounded-xl px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground outline-none focus:border-primary ${locale === "am" ? "font-amharic" : ""}`}
+                  className={`bg-background border border-border rounded-xl px-4 py-2.5 text-base sm:text-sm text-foreground placeholder:text-muted-foreground outline-none focus:border-primary ${locale === "am" ? "font-amharic" : ""}`}
                 />
               </div>
             </div>
@@ -157,7 +169,7 @@ export default function CartManager() {
               value={orderNotes}
               onChange={(e) => setOrderNotes(e.target.value)}
               placeholder={t("menu.instructions_placeholder") || "e.g. Extra hot, sauce on side, allergy notes..."}
-              className="w-full rounded-2xl border border-border bg-background px-4 py-2.5 text-xs text-foreground placeholder-muted-foreground outline-none focus:border-primary resize-none"
+              className="w-full rounded-2xl border border-border bg-background px-4 py-2.5 text-base sm:text-xs text-foreground placeholder-muted-foreground outline-none focus:border-primary resize-none"
             />
           </div>
 
