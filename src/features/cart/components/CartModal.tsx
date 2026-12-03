@@ -25,19 +25,19 @@ export default function CartModal() {
   if (!isCartOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm px-4 pt-16 pb-8 overflow-y-auto">
+    <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-sm p-0 sm:px-4 sm:pt-16 sm:pb-8 overflow-y-auto">
       {/* Modal Container */}
       <div 
-        className={`relative w-full max-w-3xl bg-background border border-border rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-full ${locale === "am" ? "font-amharic" : ""}`}
+        className={`relative w-full max-w-3xl bg-background border border-border rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[92dvh] sm:max-h-full ${locale === "am" ? "font-amharic" : ""}`}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="sticky top-0 z-10 flex items-center justify-between px-6 py-5 border-b border-border bg-card/95 backdrop-blur">
+        <div className="sticky top-0 z-10 flex items-center justify-between px-4 sm:px-6 py-4 sm:py-5 border-b border-border bg-card/95 backdrop-blur">
           <div>
-            <p className={`text-[10px] uppercase text-primary font-bold mb-1 ${locale === "am" ? "font-amharic tracking-normal" : "tracking-[0.3em]"}`}>
+            <p className={`text-[10px] uppercase text-primary font-bold mb-0.5 sm:mb-1 ${locale === "am" ? "font-amharic tracking-normal" : "tracking-[0.25em]"}`}>
               {t("cart.modal_eyebrow")}
             </p>
-            <h2 className={`text-2xl font-bold text-foreground ${locale === "am" ? "font-amharic" : "font-playfair"}`}>
+            <h2 className={`text-xl sm:text-2xl font-bold text-foreground ${locale === "am" ? "font-amharic" : "font-playfair"}`}>
               {t("cart.modal_title")}
             </h2>
           </div>
@@ -51,7 +51,7 @@ export default function CartModal() {
         </div>
 
         {/* Scrollable Content (CartManager handles its own internal layout) */}
-        <div className="p-6 overflow-y-auto">
+        <div className="p-4 sm:p-6 overflow-y-auto">
           <CartManager />
         </div>
       </div>

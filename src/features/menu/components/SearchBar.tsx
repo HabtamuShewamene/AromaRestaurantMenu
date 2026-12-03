@@ -67,19 +67,19 @@ export default function SearchBar({
   return (
     <motion.div
       ref={containerRef}
-      initial={{ opacity: 0, y: 20, scale: 0.95 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={{ duration: 0.6, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.2 }}
       className="relative w-full z-30"
     >
       <div
-        className={`flex items-center gap-3 rounded-2xl px-4 py-3 sm:px-5 sm:py-4 transition-all duration-300 bg-card border shadow-xs backdrop-blur-xl ${
+        className={`flex items-center gap-2.5 sm:gap-3 rounded-xl sm:rounded-2xl px-3.5 py-2.5 sm:px-5 sm:py-4 transition-all duration-300 bg-card border shadow-xs backdrop-blur-xl ${
           isFocused ? "border-primary ring-2 ring-primary/20 shadow-md" : "border-border hover:border-primary/40"
         }`}
       >
         {/* Search icon */}
         <div className="flex-shrink-0">
-          <Search className={`w-5 h-5 transition-colors ${isFocused ? 'text-primary' : 'text-muted-foreground'}`} strokeWidth={1.5} />
+          <Search className={`w-4 h-4 sm:w-5 sm:h-5 transition-colors ${isFocused ? 'text-primary' : 'text-muted-foreground'}`} strokeWidth={1.75} />
         </div>
 
         {/* Input */}
@@ -94,7 +94,7 @@ export default function SearchBar({
             }
           }}
           placeholder={resolvedPlaceholder}
-          className="flex-1 bg-transparent text-foreground placeholder:text-muted-foreground text-sm font-medium outline-none"
+          className="flex-1 min-w-0 bg-transparent text-foreground placeholder:text-muted-foreground text-base sm:text-sm font-medium outline-none"
         />
 
         {/* Clear icon */}

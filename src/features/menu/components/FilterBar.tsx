@@ -24,9 +24,9 @@ export default function FilterBar({
   onSelect,
 }: FilterBarProps) {
   return (
-    <div className="relative overflow-hidden">
-      <div className="flex gap-3 overflow-x-auto pb-1 no-scrollbar">
-        {categories.map((category, idx) => {
+    <div className="relative">
+      <div className="flex gap-2 sm:gap-3 overflow-x-auto pb-1 -mx-4 px-4 sm:mx-0 sm:px-0 no-scrollbar">
+        {categories.map((category) => {
           const isActive = category === activeCategory;
           const Icon = getCategoryIcon(category);
 
@@ -37,7 +37,7 @@ export default function FilterBar({
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.2 }}
               onClick={() => onSelect(category)}
-              className={`relative flex-shrink-0 flex items-center gap-2 px-3 sm:px-5 py-2 rounded-full text-sm font-medium transition-all duration-200 cursor-pointer ${
+              className={`relative flex-shrink-0 flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-5 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-medium transition-all duration-200 cursor-pointer ${
                 isActive
                   ? "bg-primary text-primary-foreground font-bold shadow-sm shadow-primary/30"
                   : "bg-card text-muted-foreground border border-border hover:border-primary/40 hover:text-foreground"

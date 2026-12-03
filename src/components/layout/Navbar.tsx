@@ -28,18 +28,18 @@ export default function Navbar() {
 
   return (
     <nav className="fixed top-0 left-0 right-0 z-50 bg-background/85 border-b border-border backdrop-blur-xl">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex h-20 items-center justify-between gap-4">
+      <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8">
+        <div className="flex h-16 md:h-20 items-center justify-between gap-2 md:gap-4">
           {/* Brand Logo */}
-          <Link href="/" className="flex items-center gap-3 group shrink-0">
-            <div className="flex items-center justify-center w-11 h-11 relative group-hover:scale-105 transition-transform">
+          <Link href="/" className="flex items-center gap-2 md:gap-3 group min-w-0 shrink">
+            <div className="flex items-center justify-center w-9 h-9 md:w-11 md:h-11 relative shrink-0 group-hover:scale-105 transition-transform">
               <img src="/aroma-logo.png?v=3" alt="Aroma Logo" className="w-full h-full object-contain" />
             </div>
-            <div className="flex flex-col">
-              <span className={`text-xl font-bold tracking-tight text-foreground group-hover:text-primary transition-colors ${locale === "am" ? "font-amharic" : "font-playfair"}`}>
+            <div className="flex flex-col min-w-0">
+              <span className={`text-lg md:text-xl font-bold tracking-tight text-foreground group-hover:text-primary transition-colors truncate ${locale === "am" ? "font-amharic" : "font-playfair"}`}>
                 {t("brand.name")}
               </span>
-              <span className={`text-[10px] text-primary font-semibold -mt-1 ${locale === "am" ? "font-amharic tracking-normal" : "tracking-[0.25em] uppercase"}`}>
+              <span className={`text-[9px] md:text-[10px] text-primary font-semibold -mt-1 truncate ${locale === "am" ? "font-amharic tracking-normal" : "tracking-[0.22em] md:tracking-[0.25em] uppercase"}`}>
                 {t("brand.subtitle")}
               </span>
             </div>
@@ -154,10 +154,10 @@ export default function Navbar() {
             )}
           </div>
 
-          {/* Mobile Actions (Uniform h-10 rounded-xl) */}
-          <div className="flex items-center gap-2 md:hidden">
+          {/* Mobile Actions (Uniform h-9 rounded-xl) */}
+          <div className="flex items-center gap-1.5 md:hidden shrink-0">
             <div
-              className="h-10 p-1 flex items-center gap-0.5 rounded-xl bg-secondary/70 border border-border"
+              className="h-9 p-0.5 flex items-center gap-0.5 rounded-xl bg-secondary/70 border border-border"
               role="group"
               aria-label="Language switcher"
             >
@@ -187,10 +187,10 @@ export default function Navbar() {
             <ThemeToggle />
             <button
               onClick={() => setIsCartOpen(true)}
-              className="relative w-10 h-10 flex items-center justify-center rounded-xl bg-secondary/70 border border-border text-foreground hover:text-primary transition-colors cursor-pointer"
+              className="relative w-9 h-9 flex items-center justify-center rounded-xl bg-secondary/70 border border-border text-foreground hover:text-primary transition-colors cursor-pointer"
               aria-label="Shopping Cart"
             >
-              <ShoppingBag className="w-[18px] h-[18px]" />
+              <ShoppingBag className="w-[17px] h-[17px]" />
               {cartCount > 0 && (
                 <span className="absolute -top-1.5 -right-1.5 flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-extrabold text-primary-foreground bg-primary rounded-full">
                   {cartCount}
@@ -200,10 +200,10 @@ export default function Navbar() {
 
             <button
               onClick={() => setIsMenuOpen((open) => !open)}
-              className="w-10 h-10 flex items-center justify-center rounded-xl bg-secondary/70 border border-border text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+              className="w-9 h-9 flex items-center justify-center rounded-xl bg-secondary/70 border border-border text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
               aria-label="Toggle Menu"
             >
-              {isMenuOpen ? <X className="h-5 w-5" /> : <MenuIcon className="h-5 w-5" />}
+              {isMenuOpen ? <X className="h-4 w-4" /> : <MenuIcon className="h-4 w-4" />}
             </button>
           </div>
         </div>
@@ -211,7 +211,7 @@ export default function Navbar() {
 
       {/* Mobile Drawer */}
       {isMenuOpen && (
-        <div className="animate-in slide-in-from-top border-t border-border duration-300 md:hidden bg-card/95 backdrop-blur-2xl shadow-xl">
+        <div className={`animate-in slide-in-from-top border-t border-border duration-200 md:hidden bg-card/95 backdrop-blur-2xl shadow-xl ${locale === "am" ? "font-amharic" : ""}`}>
           <div className="space-y-2 px-5 pt-4 pb-6">
             <Link
               href="/"

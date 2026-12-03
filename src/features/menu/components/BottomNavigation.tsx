@@ -37,12 +37,12 @@ export default function BottomNavigation() {
   };
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-50 flex justify-center safe-bottom pb-4 px-4 pointer-events-none md:hidden">
+    <div className="fixed bottom-0 left-0 right-0 z-50 flex justify-center safe-bottom pb-3 px-3 pointer-events-none md:hidden">
       <motion.nav
-        initial={{ y: 100, opacity: 0 }}
+        initial={{ y: 40, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.6, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
-        className="flex items-center gap-1 px-3 py-2 rounded-[2rem] pointer-events-auto bg-card/95 backdrop-blur-2xl border border-border shadow-xl"
+        transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+        className="w-full max-w-md flex items-center justify-around gap-1 px-2 py-1.5 rounded-2xl pointer-events-auto bg-card/95 backdrop-blur-2xl border border-border shadow-xl"
       >
         {navItems.map((item) => {
           const Icon = item.icon;
@@ -55,13 +55,13 @@ export default function BottomNavigation() {
               key={item.labelKey}
               href={item.href}
               onClick={() => handleClick(item.labelKey)}
-              className="relative flex flex-col items-center justify-center w-14 h-14 rounded-2xl group"
+              className="relative flex-1 min-w-0 flex flex-col items-center justify-center h-13 px-1 rounded-xl group"
             >
               {/* Active background */}
               {isActive && (
                 <motion.div
                   layoutId="bottom-nav-active"
-                  className="absolute inset-0 rounded-2xl bg-primary/15 border border-primary/30"
+                  className="absolute inset-0 rounded-xl bg-primary/15 border border-primary/30"
                   transition={{ type: "spring", stiffness: 400, damping: 30 }}
                 />
               )}
@@ -71,20 +71,20 @@ export default function BottomNavigation() {
                 <motion.div
                   initial={{ scale: 0, opacity: 0.4 }}
                   animate={{ scale: 2.5, opacity: 0 }}
-                  transition={{ duration: 0.6 }}
-                  className="absolute inset-0 rounded-2xl bg-primary/20"
+                  transition={{ duration: 0.5 }}
+                  className="absolute inset-0 rounded-xl bg-primary/20"
                 />
               )}
 
               {/* Icon & Badge */}
               <div className="relative">
                 <Icon
-                  className={`w-5 h-5 transition-all duration-300 ${
+                  className={`w-[18px] h-[18px] transition-all duration-200 ${
                     isActive
                       ? "text-primary drop-shadow-[0_0_6px_rgba(78,155,38,0.45)]"
                       : "text-muted-foreground group-hover:text-foreground"
                   }`}
-                  strokeWidth={isActive ? 2 : 1.5}
+                  strokeWidth={isActive ? 2.2 : 1.75}
                 />
                 
                 {item.badge !== undefined && item.badge > 0 && (
@@ -92,21 +92,12 @@ export default function BottomNavigation() {
                     {item.badge}
                   </span>
                 )}
-
-                {/* Active dot */}
-                {isActive && (
-                  <motion.div
-                    initial={{ scale: 0 }}
-                    animate={{ scale: 1 }}
-                    className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-primary"
-                  />
-                )}
               </div>
 
               {/* Label */}
               <span
-                className={`text-[9px] mt-1 font-medium tracking-tight transition-colors duration-300 ${locale === "am" ? "font-amharic" : ""} ${
-                  isActive ? "text-primary font-bold" : "text-muted-foreground group-hover:text-muted-foreground"
+                className={`text-[10px] leading-tight mt-1 font-medium tracking-tight truncate max-w-full text-center transition-colors duration-200 ${locale === "am" ? "font-amharic" : ""} ${
+                  isActive ? "text-primary font-bold" : "text-muted-foreground"
                 }`}
               >
                 {label}
