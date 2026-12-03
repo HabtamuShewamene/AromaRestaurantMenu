@@ -18,12 +18,10 @@ export default function Navbar() {
   const role = (session?.user as { role?: string } | undefined)?.role;
 
   const navLinkClass = (active: boolean) =>
-    `px-3.5 py-2 rounded-xl text-sm font-medium transition-all ${
-      locale === "am" ? "font-amharic" : ""
-    } ${
-      active
-        ? "bg-primary/12 text-primary font-semibold border border-primary/20"
-        : "text-muted-foreground hover:text-foreground hover:bg-secondary/70 border border-transparent"
+    `px-3.5 py-2 rounded-xl text-sm font-medium transition-all ${locale === "am" ? "font-amharic" : ""
+    } ${active
+      ? "bg-primary/12 text-primary font-semibold border border-primary/20"
+      : "text-muted-foreground hover:text-foreground hover:bg-secondary/70 border border-transparent"
     }`;
 
   return (
@@ -87,22 +85,20 @@ export default function Navbar() {
               <button
                 type="button"
                 onClick={() => setLocale("en")}
-                className={`h-full px-2.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                  locale === "en"
-                    ? "bg-primary text-primary-foreground shadow-xs"
-                    : "text-muted-foreground hover:text-foreground"
-                }`}
+                className={`h-full px-2.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${locale === "en"
+                  ? "bg-primary text-primary-foreground shadow-xs"
+                  : "text-muted-foreground hover:text-foreground"
+                  }`}
               >
                 EN
               </button>
               <button
                 type="button"
                 onClick={() => setLocale("am")}
-                className={`h-full px-2.5 rounded-lg text-xs font-bold font-amharic transition-all cursor-pointer ${
-                  locale === "am"
-                    ? "bg-primary text-primary-foreground shadow-xs"
-                    : "text-muted-foreground hover:text-foreground"
-                }`}
+                className={`h-full px-2.5 rounded-lg text-xs font-bold font-amharic transition-all cursor-pointer ${locale === "am"
+                  ? "bg-primary text-primary-foreground shadow-xs"
+                  : "text-muted-foreground hover:text-foreground"
+                  }`}
               >
                 አማ
               </button>
@@ -164,39 +160,25 @@ export default function Navbar() {
               <button
                 type="button"
                 onClick={() => setLocale("en")}
-                className={`h-full px-2 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${
-                  locale === "en"
-                    ? "bg-primary text-primary-foreground"
-                    : "text-muted-foreground hover:text-foreground"
-                }`}
+                className={`h-full px-2 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${locale === "en"
+                  ? "bg-primary text-primary-foreground"
+                  : "text-muted-foreground hover:text-foreground"
+                  }`}
               >
                 EN
               </button>
               <button
                 type="button"
                 onClick={() => setLocale("am")}
-                className={`h-full px-2 rounded-lg text-[11px] font-bold font-amharic transition-all cursor-pointer ${
-                  locale === "am"
-                    ? "bg-primary text-primary-foreground"
-                    : "text-muted-foreground hover:text-foreground"
-                }`}
+                className={`h-full px-2 rounded-lg text-[11px] font-bold font-amharic transition-all cursor-pointer ${locale === "am"
+                  ? "bg-primary text-primary-foreground"
+                  : "text-muted-foreground hover:text-foreground"
+                  }`}
               >
                 አማ
               </button>
             </div>
             <ThemeToggle />
-            <button
-              onClick={() => setIsCartOpen(true)}
-              className="relative w-9 h-9 flex items-center justify-center rounded-xl bg-secondary/70 border border-border text-foreground hover:text-primary transition-colors cursor-pointer"
-              aria-label="Shopping Cart"
-            >
-              <ShoppingBag className="w-[17px] h-[17px]" />
-              {cartCount > 0 && (
-                <span className="absolute -top-1.5 -right-1.5 flex items-center justify-center min-w-[17px] h-[17px] px-1 text-[10px] font-extrabold text-primary-foreground bg-primary rounded-full">
-                  {cartCount}
-                </span>
-              )}
-            </button>
 
             <button
               onClick={() => setIsMenuOpen((open) => !open)}
@@ -216,18 +198,16 @@ export default function Navbar() {
             <Link
               href="/"
               onClick={() => setIsMenuOpen(false)}
-              className={`block px-3.5 py-2.5 rounded-xl text-base font-medium transition-colors ${
-                pathname === "/" ? "bg-primary/12 text-primary font-semibold" : "text-foreground hover:bg-secondary"
-              }`}
+              className={`block px-3.5 py-2.5 rounded-xl text-base font-medium transition-colors ${pathname === "/" ? "bg-primary/12 text-primary font-semibold" : "text-foreground hover:bg-secondary"
+                }`}
             >
               {t("navigation.home")}
             </Link>
             <Link
               href="/menu"
               onClick={() => setIsMenuOpen(false)}
-              className={`block px-3.5 py-2.5 rounded-xl text-base font-medium transition-colors ${
-                pathname === "/menu" ? "bg-primary/12 text-primary font-semibold" : "text-foreground hover:bg-secondary"
-              }`}
+              className={`block px-3.5 py-2.5 rounded-xl text-base font-medium transition-colors ${pathname === "/menu" ? "bg-primary/12 text-primary font-semibold" : "text-foreground hover:bg-secondary"
+                }`}
             >
               {t("navigation.menu_explorer")}
             </Link>
@@ -245,9 +225,8 @@ export default function Navbar() {
               <Link
                 href="/orders"
                 onClick={() => setIsMenuOpen(false)}
-                className={`block px-3.5 py-2.5 rounded-xl text-base font-medium transition-colors ${
-                  pathname.startsWith("/orders") ? "bg-primary/12 text-primary font-semibold" : "text-foreground hover:bg-secondary"
-                }`}
+                className={`block px-3.5 py-2.5 rounded-xl text-base font-medium transition-colors ${pathname.startsWith("/orders") ? "bg-primary/12 text-primary font-semibold" : "text-foreground hover:bg-secondary"
+                  }`}
               >
                 {t("navigation.order_history")}
               </Link>

@@ -59,7 +59,7 @@ export default function MenuExplorer({
   const [message, setMessage] = useState("");
   const [isLoading, setIsLoading] = useState(!hasInitialData);
   const [selectedItem, setSelectedItem] = useState<MenuItemRecord | null>(null);
-  
+
   const { locale, t } = useLanguage();
 
   const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
@@ -101,7 +101,7 @@ export default function MenuExplorer({
       }
     };
     void loadData();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hasInitialData]);
 
 
@@ -133,8 +133,8 @@ export default function MenuExplorer({
         typeof item.category === "string"
           ? item.category
           : locale === "am" && item.category.nameAm
-          ? item.category.nameAm
-          : item.category.name;
+            ? item.category.nameAm
+            : item.category.name;
 
       const matchesCat =
         activeCategory === "All" ||
@@ -177,8 +177,8 @@ export default function MenuExplorer({
     activeCategory === "All"
       ? allLabel
       : matchedActiveCat
-      ? getCatName(matchedActiveCat)
-      : activeCategory;
+        ? getCatName(matchedActiveCat)
+        : activeCategory;
 
   const groupedItems = useMemo(() => {
     const grouped: Record<string, ExplorerItem[]> = {};
@@ -187,8 +187,8 @@ export default function MenuExplorer({
         typeof item.category === "string"
           ? item.category
           : locale === "am" && item.category.nameAm
-          ? item.category.nameAm
-          : item.category.name;
+            ? item.category.nameAm
+            : item.category.name;
       if (!grouped[catName]) grouped[catName] = [];
       grouped[catName].push(item);
     }
@@ -211,29 +211,23 @@ export default function MenuExplorer({
 
       {/* ── Clean Compact Menu Page Header (when no Hero is displayed) ── */}
       {showHeader && !showHero && (
-        <div className="pt-22 sm:pt-28 pb-1 sm:pb-2 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto text-center">
-          <p className={`text-[10px] sm:text-[11px] font-bold uppercase text-primary mb-1 ${locale === "am" ? "font-amharic tracking-normal" : "tracking-[0.22em] sm:tracking-[0.25em]"}`}>
-            {t("brand.full_name")}
-          </p>
+        <div className="pt-20 sm:pt-24 pb-0 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto text-center">
           <h1 className={`text-2xl sm:text-4xl font-bold text-foreground tracking-tight ${locale === "am" ? "font-amharic" : "font-playfair"}`}>
             {t("menu.our_menu")}
           </h1>
-          <p className={`text-xs sm:text-sm text-muted-foreground mt-1 sm:mt-1.5 max-w-md sm:max-w-xl mx-auto ${locale === "am" ? "font-amharic" : ""}`}>
-            {t("menu.menu_subtitle")}
-          </p>
         </div>
       )}
 
       {/* ── Search & Filters Bar ── */}
-      <div className="relative z-20 px-3 sm:px-4 pt-4 sm:pt-6 pb-2 max-w-3xl mx-auto space-y-3 sm:space-y-4">
-        <SearchBar 
-          value={search} 
-          onChange={setSearch} 
-          popularSearches={popularSearches} 
+      <div className="relative z-20 px-3 sm:px-4 pt-3 sm:pt-5 pb-2 max-w-3xl mx-auto space-y-3 sm:space-y-4">
+        <SearchBar
+          value={search}
+          onChange={setSearch}
+          popularSearches={popularSearches}
           onFilterToggle={() => setShowAdvancedFilters(!showAdvancedFilters)}
           placeholder={t("menu.search_placeholder")}
         />
-        
+
         <AnimatePresence>
           {showAdvancedFilters && (
             <motion.div
@@ -243,7 +237,7 @@ export default function MenuExplorer({
               className="overflow-hidden"
             >
               <div className="p-5 rounded-3xl bg-card border border-border shadow-xl space-y-5">
-                
+
                 {/* Properties */}
                 <div>
                   <h4 className="text-xs font-semibold text-muted-foreground mb-3 uppercase tracking-wider">{t("menu.properties_diet")}</h4>
@@ -256,11 +250,10 @@ export default function MenuExplorer({
                       <button
                         key={prop.key}
                         onClick={() => setFilters({ ...filters, [prop.key]: !filters[prop.key as keyof typeof filters] })}
-                        className={`px-4 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
-                          filters[prop.key as keyof typeof filters] 
-                            ? prop.color 
-                            : 'bg-secondary border-border text-muted-foreground hover:text-foreground hover:bg-secondary/70'
-                        }`}
+                        className={`px-4 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${filters[prop.key as keyof typeof filters]
+                          ? prop.color
+                          : 'bg-secondary border-border text-muted-foreground hover:text-foreground hover:bg-secondary/70'
+                          }`}
                       >
                         {prop.label}
                       </button>
@@ -274,8 +267,8 @@ export default function MenuExplorer({
                   <div className="flex items-center gap-4">
                     <div className="relative flex-1">
                       <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground text-[10px]">ETB</span>
-                      <input 
-                        type="number" 
+                      <input
+                        type="number"
                         placeholder={t("menu.min")}
                         value={filters.minPrice}
                         onChange={(e) => setFilters({ ...filters, minPrice: e.target.value })}
@@ -285,8 +278,8 @@ export default function MenuExplorer({
                     <span className="text-muted-foreground">-</span>
                     <div className="relative flex-1">
                       <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground text-[10px]">ETB</span>
-                      <input 
-                        type="number" 
+                      <input
+                        type="number"
                         placeholder={t("menu.max")}
                         value={filters.maxPrice}
                         onChange={(e) => setFilters({ ...filters, maxPrice: e.target.value })}
