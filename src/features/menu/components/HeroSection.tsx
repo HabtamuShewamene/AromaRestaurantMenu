@@ -55,7 +55,7 @@ export default function HeroSection({ mode = "compact", ctaHref }: HeroSectionPr
 
   return (
     <section
-      className="relative mt-16 md:mt-20 w-full overflow-hidden rounded-b-3xl sm:rounded-b-[2.5rem] h-[28vh] min-h-[200px] sm:min-h-[300px] max-h-[380px] shadow-md"
+      className="relative mt-16 md:mt-20 w-full overflow-hidden rounded-b-[1.5rem] sm:rounded-b-[2.5rem] h-[230px] sm:h-[310px] md:h-[360px] shadow-md"
     >
       {/* Background Image Slider - render active and upcoming slide only */}
       <div className="absolute inset-0 bg-black">
@@ -101,10 +101,10 @@ export default function HeroSection({ mode = "compact", ctaHref }: HeroSectionPr
           transition={{ duration: 0.3, ease: "easeOut" }}
           className="flex flex-col items-center mb-3 sm:mb-4"
         >
-          <p className={`text-[10px] sm:text-xs uppercase tracking-[0.25em] text-[#A3E635] font-semibold mb-1 drop-shadow-sm ${locale === "am" ? "font-amharic tracking-normal" : ""}`}>
+          <p className={`text-[10px] sm:text-xs uppercase tracking-[0.3em] text-[#A3E635] font-semibold mb-1 drop-shadow-sm ${locale === "am" ? "font-amharic tracking-normal" : ""}`}>
             {t("hero.welcome_to")}
           </p>
-          <h1 className={`text-2xl sm:text-4xl md:text-5xl font-bold text-white tracking-wide text-center drop-shadow-[0_2px_14px_rgba(0,0,0,0.75)] ${locale === "am" ? "font-amharic" : "font-playfair"}`}>
+          <h1 className={`text-3xl sm:text-4xl md:text-5xl font-bold text-white tracking-wide text-center drop-shadow-[0_2px_14px_rgba(0,0,0,0.75)] ${locale === "am" ? "font-amharic" : "font-playfair"}`}>
             {t("hero.brand_name")}
           </h1>
         </motion.div>

@@ -39,10 +39,10 @@ export default function BottomNavigation() {
   return (
     <div className="fixed bottom-0 left-0 right-0 z-50 flex justify-center safe-bottom pb-3 px-3 pointer-events-none md:hidden">
       <motion.nav
-        initial={{ y: 40, opacity: 0 }}
+        initial={{ y: 80, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-        className="w-full max-w-md flex items-center justify-around gap-1 px-2 py-1.5 rounded-2xl pointer-events-auto bg-card/95 backdrop-blur-2xl border border-border shadow-xl"
+        transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+        className="flex items-center justify-around gap-1 w-full max-w-sm px-2 py-1.5 rounded-2xl pointer-events-auto bg-card/95 backdrop-blur-2xl border border-border shadow-xl"
       >
         {navItems.map((item) => {
           const Icon = item.icon;
@@ -55,7 +55,7 @@ export default function BottomNavigation() {
               key={item.labelKey}
               href={item.href}
               onClick={() => handleClick(item.labelKey)}
-              className="relative flex-1 min-w-0 flex flex-col items-center justify-center h-13 px-1 rounded-xl group"
+              className="relative flex-1 min-w-0 flex flex-col items-center justify-center h-12 rounded-xl group px-1"
             >
               {/* Active background */}
               {isActive && (
@@ -70,7 +70,7 @@ export default function BottomNavigation() {
               {ripple === item.labelKey && (
                 <motion.div
                   initial={{ scale: 0, opacity: 0.4 }}
-                  animate={{ scale: 2.5, opacity: 0 }}
+                  animate={{ scale: 2.2, opacity: 0 }}
                   transition={{ duration: 0.5 }}
                   className="absolute inset-0 rounded-xl bg-primary/20"
                 />
@@ -79,16 +79,16 @@ export default function BottomNavigation() {
               {/* Icon & Badge */}
               <div className="relative">
                 <Icon
-                  className={`w-[18px] h-[18px] transition-all duration-200 ${
+                  className={`w-[18px] h-[18px] transition-all duration-300 ${
                     isActive
                       ? "text-primary drop-shadow-[0_0_6px_rgba(78,155,38,0.45)]"
                       : "text-muted-foreground group-hover:text-foreground"
                   }`}
-                  strokeWidth={isActive ? 2.2 : 1.75}
+                  strokeWidth={isActive ? 2.1 : 1.6}
                 />
                 
                 {item.badge !== undefined && item.badge > 0 && (
-                  <span className="absolute -top-1.5 -right-2 flex items-center justify-center min-w-[16px] h-[16px] px-1 text-[9px] font-bold text-primary-foreground bg-primary rounded-full shadow-sm">
+                  <span className="absolute -top-1.5 -right-2 flex items-center justify-center min-w-[15px] h-[15px] px-1 text-[9px] font-bold text-primary-foreground bg-primary rounded-full shadow-sm">
                     {item.badge}
                   </span>
                 )}
@@ -96,8 +96,8 @@ export default function BottomNavigation() {
 
               {/* Label */}
               <span
-                className={`text-[10px] leading-tight mt-1 font-medium tracking-tight truncate max-w-full text-center transition-colors duration-200 ${locale === "am" ? "font-amharic" : ""} ${
-                  isActive ? "text-primary font-bold" : "text-muted-foreground"
+                className={`text-[10px] leading-none mt-1 font-medium tracking-tight truncate max-w-full transition-colors duration-300 ${locale === "am" ? "font-amharic" : ""} ${
+                  isActive ? "text-primary font-bold" : "text-muted-foreground group-hover:text-muted-foreground"
                 }`}
               >
                 {label}

@@ -82,7 +82,7 @@ export default function HomeShowcase({
 
   return (
     <div className={`bg-background ${locale === "am" ? "font-amharic" : ""}`}>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-16 space-y-10 sm:space-y-16 pb-28 md:pb-20">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-8 sm:py-16 space-y-10 sm:space-y-16 pb-28 md:pb-20">
         {/* ── Section 1: Chef's Signature Picks ── */}
         <section id="featured-dishes" className="space-y-4 sm:space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 sm:gap-4">
@@ -100,7 +100,7 @@ export default function HomeShowcase({
 
             <Link
               href="/menu"
-              className="inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 rounded-full bg-primary text-primary-foreground text-xs sm:text-sm font-bold hover:bg-primary/90 transition-all shadow-sm self-start sm:self-auto shrink-0"
+              className="inline-flex items-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full bg-primary text-primary-foreground text-xs sm:text-sm font-bold hover:bg-primary/90 transition-all shadow-sm self-start sm:self-auto shrink-0"
             >
               <span>{t("home.explore_full_menu")}</span>
               <ArrowRight className="w-4 h-4" />
@@ -108,23 +108,23 @@ export default function HomeShowcase({
           </div>
 
           {isLoading ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-6">
               {[1, 2, 3, 4].map((i) => (
                 <div
                   key={i}
-                  className="rounded-2xl sm:rounded-[1.75rem] bg-card border border-border overflow-hidden animate-pulse flex flex-row sm:flex-col"
+                  className="rounded-2xl sm:rounded-[1.75rem] bg-card border border-border overflow-hidden animate-pulse"
                 >
-                  <div className="w-[112px] min-h-[124px] sm:min-h-0 sm:w-full sm:h-44 bg-secondary shrink-0" />
-                  <div className="p-3 sm:p-4 flex-1 space-y-2.5">
-                    <div className="h-3 w-16 rounded-full bg-secondary" />
-                    <div className="h-4 w-3/4 rounded-full bg-secondary" />
-                    <div className="h-3 w-full rounded-full bg-secondary" />
+                  <div className="h-28 sm:h-44 bg-secondary" />
+                  <div className="p-2.5 sm:p-4 space-y-2.5 sm:space-y-3">
+                    <div className="h-2.5 sm:h-3 w-16 rounded-full bg-secondary" />
+                    <div className="h-3.5 sm:h-4 w-3/4 rounded-full bg-secondary" />
+                    <div className="h-2.5 sm:h-3 w-full rounded-full bg-secondary" />
                   </div>
                 </div>
               ))}
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-6">
               {chefPicks.map((item, i) => (
                 <MenuCard
                   key={item.id}
@@ -163,7 +163,7 @@ export default function HomeShowcase({
                     href={`/menu?category=${encodeURIComponent(cat.name)}`}
                     className="group bg-card rounded-2xl border border-border overflow-hidden hover:border-primary/40 hover:shadow-md transition-all flex flex-col"
                   >
-                    <div className="relative h-24 sm:h-36 w-full bg-secondary overflow-hidden">
+                    <div className="relative h-28 sm:h-36 w-full bg-secondary overflow-hidden">
                       {cat.image ? (
                         <Image
                           src={optimizeImageUrl(cat.image, 600)}
@@ -179,13 +179,13 @@ export default function HomeShowcase({
                         </div>
                       )}
                       <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/15 to-transparent" />
-                      <span className="absolute bottom-2 right-2 sm:bottom-2.5 sm:right-2.5 px-2 sm:px-2.5 py-0.5 rounded-full bg-card/90 backdrop-blur-md border border-border text-[10px] font-bold text-foreground">
+                      <span className="absolute bottom-2.5 right-2.5 px-2.5 py-0.5 rounded-full bg-card/90 backdrop-blur-md border border-border text-[10px] font-bold text-foreground">
                         {count} {t("home.dishes_count")}
                       </span>
                     </div>
 
                     <div className="p-2.5 sm:p-4 flex items-center justify-between gap-1.5 sm:gap-2">
-                      <span className="font-bold text-[13px] sm:text-base text-foreground group-hover:text-primary transition-colors line-clamp-1">
+                      <span className="font-bold text-xs sm:text-base text-foreground group-hover:text-primary transition-colors line-clamp-1">
                         {label}
                       </span>
                       <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-muted-foreground group-hover:text-primary group-hover:translate-x-0.5 transition-all shrink-0" />
@@ -201,13 +201,13 @@ export default function HomeShowcase({
         <section className="rounded-2xl sm:rounded-3xl bg-card border border-border p-5 sm:p-10 shadow-xs">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-center">
             <div className="lg:col-span-7 space-y-3 sm:space-y-4">
-              <p className={`text-[10px] sm:text-[11px] font-bold uppercase text-primary ${locale === "am" ? "font-amharic" : "tracking-[0.22em]"}`}>
+              <p className={`text-[10px] sm:text-[11px] font-bold uppercase text-primary ${locale === "am" ? "font-amharic" : "tracking-[0.22em] sm:tracking-[0.25em]"}`}>
                 {t("home.story_eyebrow")}
               </p>
               <h2 className={`text-xl sm:text-3xl font-bold text-foreground leading-tight ${locale === "am" ? "font-amharic" : "font-playfair"}`}>
                 {t("home.story_title")}
               </h2>
-              <p className="text-sm sm:text-base text-muted-foreground leading-relaxed max-w-2xl">
+              <p className="text-xs sm:text-base text-muted-foreground leading-relaxed max-w-2xl">
                 {t("home.story_description")}
               </p>
               <div className="pt-2">

@@ -39,7 +39,7 @@ export default function Navbar() {
               <span className={`text-lg md:text-xl font-bold tracking-tight text-foreground group-hover:text-primary transition-colors truncate ${locale === "am" ? "font-amharic" : "font-playfair"}`}>
                 {t("brand.name")}
               </span>
-              <span className={`text-[9px] md:text-[10px] text-primary font-semibold -mt-1 truncate ${locale === "am" ? "font-amharic tracking-normal" : "tracking-[0.22em] md:tracking-[0.25em] uppercase"}`}>
+              <span className={`text-[9px] md:text-[10px] text-primary font-semibold -mt-1 truncate ${locale === "am" ? "font-amharic tracking-normal" : "tracking-[0.2em] md:tracking-[0.25em] uppercase"}`}>
                 {t("brand.subtitle")}
               </span>
             </div>
@@ -192,7 +192,7 @@ export default function Navbar() {
             >
               <ShoppingBag className="w-[17px] h-[17px]" />
               {cartCount > 0 && (
-                <span className="absolute -top-1.5 -right-1.5 flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-extrabold text-primary-foreground bg-primary rounded-full">
+                <span className="absolute -top-1.5 -right-1.5 flex items-center justify-center min-w-[17px] h-[17px] px-1 text-[10px] font-extrabold text-primary-foreground bg-primary rounded-full">
                   {cartCount}
                 </span>
               )}
@@ -203,7 +203,7 @@ export default function Navbar() {
               className="w-9 h-9 flex items-center justify-center rounded-xl bg-secondary/70 border border-border text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
               aria-label="Toggle Menu"
             >
-              {isMenuOpen ? <X className="h-4 w-4" /> : <MenuIcon className="h-4 w-4" />}
+              {isMenuOpen ? <X className="h-[18px] w-[18px]" /> : <MenuIcon className="h-[18px] w-[18px]" />}
             </button>
           </div>
         </div>
@@ -211,7 +211,7 @@ export default function Navbar() {
 
       {/* Mobile Drawer */}
       {isMenuOpen && (
-        <div className={`animate-in slide-in-from-top border-t border-border duration-200 md:hidden bg-card/95 backdrop-blur-2xl shadow-xl ${locale === "am" ? "font-amharic" : ""}`}>
+        <div className="animate-in slide-in-from-top border-t border-border duration-300 md:hidden bg-card/95 backdrop-blur-2xl shadow-xl">
           <div className="space-y-2 px-5 pt-4 pb-6">
             <Link
               href="/"

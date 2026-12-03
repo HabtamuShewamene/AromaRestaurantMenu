@@ -9,7 +9,7 @@ import { useLanguage } from "@/components/providers/LanguageProvider";
 import { isDirectCdnImage, optimizeImageUrl } from "@/shared/utils/optimizeImageUrl";
 
 type MenuItemDetailProps = {
-  item: MenuItemRecord & { averageRating?: number; totalReviews?: number };
+  item: MenuItemRecord;
   onClose: () => void;
 };
 
@@ -63,18 +63,16 @@ export default function MenuItemDetail({ item, onClose }: MenuItemDetailProps) {
   };
 
   const priceUnit = locale === "am" ? "ብር" : "ETB";
-  const rating = item.averageRating || 0;
-  const reviewCount = item.totalReviews || 0;
 
   return (
     <div 
-      className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center bg-black/65 backdrop-blur-sm p-0 sm:p-4 transition-all duration-300"
+      className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center bg-background/80 backdrop-blur-sm p-0 sm:p-4 transition-all duration-300"
       onClick={handleBackdropClick}
     >
       <div 
         ref={modalRef}
         tabIndex={-1}
-        className={`relative flex flex-col w-full max-w-xl max-h-[92dvh] sm:max-h-[85vh] overflow-hidden rounded-t-3xl sm:rounded-3xl bg-card shadow-2xl border border-border outline-none ${locale === "am" ? "font-amharic" : ""}`}
+        className={`relative flex flex-col w-full max-w-xl max-h-[92vh] sm:max-h-[85vh] overflow-hidden rounded-t-3xl sm:rounded-3xl bg-card shadow-2xl border border-border outline-none ${locale === "am" ? "font-amharic" : ""}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby="modal-title"
@@ -94,7 +92,7 @@ export default function MenuItemDetail({ item, onClose }: MenuItemDetailProps) {
           
           <button
             onClick={onClose}
-            className="absolute top-3.5 right-3.5 sm:top-5 sm:right-5 z-30 rounded-full bg-background/60 backdrop-blur-md p-2 text-foreground hover:bg-background/80 hover:scale-105 active:scale-95 transition-all shadow-lg border border-border"
+            className="absolute top-4 right-4 sm:top-5 sm:right-5 z-30 rounded-full bg-background/40 backdrop-blur-md p-2.5 text-foreground/90 hover:bg-background/60 hover:text-foreground hover:scale-105 active:scale-95 transition-all shadow-lg border border-border"
             aria-label="Close details"
           >
             <X className="h-5 w-5" />
@@ -102,33 +100,31 @@ export default function MenuItemDetail({ item, onClose }: MenuItemDetailProps) {
         </div>
 
         {/* Scrollable Content Body */}
-        <div className="flex-1 overflow-y-auto overflow-x-hidden p-4 sm:p-7 space-y-5 sm:space-y-6 -mt-5 sm:-mt-10 relative z-20 pb-6 sm:pb-8">
+        <div className="flex-1 overflow-y-auto overflow-x-hidden p-4 sm:p-7 space-y-5 sm:space-y-7 -mt-6 sm:-mt-10 relative z-20 pb-6 sm:pb-10">
           
           {/* Title and Pricing */}
-          <div className="space-y-2.5 sm:space-y-3">
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0">
-                <p className={`text-[10px] sm:text-xs uppercase text-primary font-bold mb-1 ${locale === "am" ? "font-amharic tracking-normal" : "tracking-[0.22em]"}`}>{categoryName}</p>
-                <h2 id="modal-title" className={`text-lg sm:text-2xl font-bold text-foreground leading-tight line-clamp-3 ${locale === "am" ? "font-amharic" : "font-playfair"}`}>{itemName}</h2>
+          <div className="space-y-3">
+            <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-1.5 sm:gap-4">
+              <div>
+                <p className="text-[10px] sm:text-xs uppercase tracking-[0.22em] sm:tracking-[0.25em] text-primary font-bold mb-1 sm:mb-1.5">{categoryName}</p>
+                <h2 id="modal-title" className={`text-xl sm:text-2xl font-bold text-foreground leading-tight line-clamp-3 ${locale === "am" ? "font-amharic" : "font-playfair"}`}>{itemName}</h2>
               </div>
-              <p className="text-lg sm:text-3xl font-bold text-primary font-playfair whitespace-nowrap shrink-0">{item.price.toFixed(0)} {priceUnit}</p>
+              <p className="text-xl sm:text-3xl font-bold text-primary font-playfair whitespace-nowrap">{item.price.toFixed(0)} {priceUnit}</p>
             </div>
             
             {/* Rating Summary & Badges */}
-            <div className="flex flex-wrap items-center gap-2 sm:gap-3 pt-0.5">
-              {reviewCount > 0 && (
-                <div className="flex items-center gap-1 bg-foreground/5 px-2.5 py-1 rounded-lg border border-border w-fit shadow-inner">
-                  <span className="text-primary text-sm leading-none">★</span>
-                  <span className="text-foreground text-sm font-bold leading-none">{rating.toFixed(1)}</span>
-                  <span className="text-muted-foreground text-xs ml-0.5 leading-none">({reviewCount})</span>
-                </div>
-              )}
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <div className="flex items-center gap-1 bg-foreground/5 px-2.5 py-1 rounded-lg border border-border w-fit shadow-inner">
+                <span className="text-primary text-sm leading-none">★</span>
+                <span className="text-foreground text-sm font-bold leading-none">4.8</span>
+                <span className="text-muted-foreground text-xs ml-0.5 leading-none">(24)</span>
+              </div>
 
               <span
                 className={`rounded-full px-3 py-1 font-bold text-[10px] sm:text-xs uppercase tracking-wider ${
                   item.isAvailable
-                    ? "bg-green-500/15 text-green-600 dark:text-green-400 border border-green-500/30"
-                    : "bg-red-500/15 text-red-600 dark:text-red-400 border border-red-500/30"
+                    ? "bg-green-500/15 text-green-400 border border-green-500/30"
+                    : "bg-red-500/15 text-red-400 border border-red-500/30"
                 }`}
               >
                 {item.isAvailable ? t("menu.in_stock") : t("menu.sold_out")}
@@ -136,17 +132,17 @@ export default function MenuItemDetail({ item, onClose }: MenuItemDetailProps) {
               
               {/* Allergen Tags */}
               {item.allergens?.map((alg, i) => (
-                <span key={i} className="rounded-full px-3 py-1 font-bold text-[10px] sm:text-xs uppercase tracking-wider bg-orange-500/10 text-orange-500 dark:text-orange-400 border border-orange-500/20">
+                <span key={i} className="rounded-full px-3 py-1 font-bold text-[10px] sm:text-xs uppercase tracking-wider bg-orange-500/10 text-orange-400 border border-orange-500/20">
                   {alg}
                 </span>
               ))}
             </div>
 
-            <p className={`text-muted-foreground text-sm leading-relaxed mt-1 ${locale === "am" ? "font-amharic" : ""}`}>{itemDescription}</p>
+            <p className={`text-muted-foreground text-sm leading-relaxed mt-2 ${locale === "am" ? "font-amharic" : ""}`}>{itemDescription}</p>
           </div>
 
           {/* Special Instructions */}
-          <div className="pt-4 border-t border-border space-y-2.5">
+          <div className="pt-4 border-t border-border space-y-3">
             <div className="flex items-center justify-between">
               <label htmlFor="special-instructions" className={`text-xs font-bold text-muted-foreground uppercase tracking-wider ${locale === "am" ? "font-amharic normal-case tracking-normal" : ""}`}>
                 {t("menu.special_instructions")}

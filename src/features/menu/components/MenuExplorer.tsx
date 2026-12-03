@@ -15,15 +15,14 @@ import { useLanguage } from "@/components/providers/LanguageProvider";
 // ─── Skeleton Card ───────────────────────────────────────────────
 function SkeletonCard() {
   return (
-    <div className="rounded-2xl sm:rounded-[1.75rem] overflow-hidden bg-card border border-border flex flex-row sm:flex-col">
-      <div className="skeleton w-[112px] min-h-[124px] sm:min-h-0 sm:w-full sm:h-44 shrink-0" />
-      <div className="p-3 sm:p-4 flex-1 space-y-2.5">
-        <div className="skeleton h-2.5 w-16 rounded-full" />
-        <div className="skeleton h-4 w-3/4 rounded-full" />
-        <div className="skeleton h-3 w-full rounded-full" />
-        <div className="flex justify-between items-center pt-2">
-          <div className="skeleton h-4 w-14 rounded-full sm:hidden" />
-          <div className="skeleton h-8 w-24 rounded-xl ml-auto" />
+    <div className="rounded-2xl sm:rounded-[1.75rem] overflow-hidden bg-card border border-border">
+      <div className="skeleton h-28 sm:h-44 w-full" />
+      <div className="p-2.5 sm:p-4 space-y-2 sm:space-y-3">
+        <div className="skeleton h-2.5 sm:h-3 w-12 sm:w-16 rounded-full" />
+        <div className="skeleton h-3.5 sm:h-4 w-3/4 rounded-full" />
+        <div className="skeleton h-2.5 sm:h-3 w-full rounded-full" />
+        <div className="pt-1.5 sm:pt-2 flex justify-end">
+          <div className="skeleton h-8 sm:h-9 w-full sm:w-24 rounded-xl" />
         </div>
       </div>
     </div>
@@ -212,21 +211,21 @@ export default function MenuExplorer({
 
       {/* ── Clean Compact Menu Page Header (when no Hero is displayed) ── */}
       {showHeader && !showHero && (
-        <div className="pt-20 sm:pt-28 pb-1 sm:pb-2 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto text-center">
-          <p className={`text-[10px] sm:text-[11px] font-bold uppercase text-primary mb-1 ${locale === "am" ? "font-amharic tracking-normal" : "tracking-[0.22em]"}`}>
+        <div className="pt-22 sm:pt-28 pb-1 sm:pb-2 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto text-center">
+          <p className={`text-[10px] sm:text-[11px] font-bold uppercase text-primary mb-1 ${locale === "am" ? "font-amharic tracking-normal" : "tracking-[0.22em] sm:tracking-[0.25em]"}`}>
             {t("brand.full_name")}
           </p>
           <h1 className={`text-2xl sm:text-4xl font-bold text-foreground tracking-tight ${locale === "am" ? "font-amharic" : "font-playfair"}`}>
             {t("menu.our_menu")}
           </h1>
-          <p className={`text-xs sm:text-sm text-muted-foreground mt-1 sm:mt-1.5 max-w-xl mx-auto ${locale === "am" ? "font-amharic" : ""}`}>
+          <p className={`text-xs sm:text-sm text-muted-foreground mt-1 sm:mt-1.5 max-w-md sm:max-w-xl mx-auto ${locale === "am" ? "font-amharic" : ""}`}>
             {t("menu.menu_subtitle")}
           </p>
         </div>
       )}
 
       {/* ── Search & Filters Bar ── */}
-      <div className="relative z-20 px-4 pt-4 sm:pt-6 pb-2 max-w-3xl mx-auto space-y-3 sm:space-y-4">
+      <div className="relative z-20 px-3 sm:px-4 pt-4 sm:pt-6 pb-2 max-w-3xl mx-auto space-y-3 sm:space-y-4">
         <SearchBar 
           value={search} 
           onChange={setSearch} 
@@ -280,7 +279,7 @@ export default function MenuExplorer({
                         placeholder={t("menu.min")}
                         value={filters.minPrice}
                         onChange={(e) => setFilters({ ...filters, minPrice: e.target.value })}
-                        className="w-full bg-background border border-border rounded-xl py-2 pl-10 pr-3 text-foreground placeholder:text-muted-foreground outline-none focus:border-primary/50 text-sm"
+                        className="w-full bg-background border border-border rounded-xl py-2 pl-10 pr-3 text-foreground placeholder:text-muted-foreground outline-none focus:border-primary/50 text-base sm:text-sm"
                       />
                     </div>
                     <span className="text-muted-foreground">-</span>
@@ -291,7 +290,7 @@ export default function MenuExplorer({
                         placeholder={t("menu.max")}
                         value={filters.maxPrice}
                         onChange={(e) => setFilters({ ...filters, maxPrice: e.target.value })}
-                        className="w-full bg-background border border-border rounded-xl py-2 pl-10 pr-3 text-foreground placeholder:text-muted-foreground outline-none focus:border-primary/50 text-sm"
+                        className="w-full bg-background border border-border rounded-xl py-2 pl-10 pr-3 text-foreground placeholder:text-muted-foreground outline-none focus:border-primary/50 text-base sm:text-sm"
                       />
                     </div>
                   </div>
@@ -310,7 +309,7 @@ export default function MenuExplorer({
           filterSticky ? "shadow-lg bg-background/95 backdrop-blur-2xl border-b border-border" : "bg-transparent"
         }`}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 sm:py-3">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2 sm:py-3">
           <FilterBar
             categories={filterCategories}
             activeCategory={displayActiveCategory}
@@ -333,10 +332,10 @@ export default function MenuExplorer({
             initial={{ opacity: 0, y: 20, x: "-50%" }}
             animate={{ opacity: 1, y: 0, x: "-50%" }}
             exit={{ opacity: 0, y: 20, x: "-50%" }}
-            className="fixed bottom-24 sm:bottom-36 left-1/2 z-50 max-w-[90vw] flex items-center gap-2 px-4 sm:px-5 py-2.5 sm:py-3 rounded-2xl shadow-xl bg-card/95 backdrop-blur-xl border border-primary/30"
+            className="fixed bottom-28 sm:bottom-36 left-1/2 z-50 flex items-center gap-2 px-5 py-3 rounded-2xl shadow-xl bg-card/95 backdrop-blur-xl border border-primary/30"
           >
             <Sparkles className="w-4 h-4 text-primary flex-shrink-0" />
-            <span className={`text-xs sm:text-sm text-foreground text-center sm:whitespace-nowrap ${locale === "am" ? "font-amharic" : ""}`}>
+            <span className={`text-sm text-foreground whitespace-nowrap ${locale === "am" ? "font-amharic" : ""}`}>
               {message}
             </span>
           </motion.div>
@@ -344,9 +343,9 @@ export default function MenuExplorer({
       </AnimatePresence>
 
       {/* ── Menu Content Grid ── */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-3 sm:pt-4 pb-28 sm:pb-40">
+      <main className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-3 sm:pt-4 pb-28 sm:pb-36">
         {isLoading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-6 mt-3 sm:mt-6">
+          <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-2.5 sm:gap-6 mt-3 sm:mt-6">
             {Array.from({ length: 8 }).map((_, i) => (
               <SkeletonCard key={i} />
             ))}
@@ -389,7 +388,7 @@ export default function MenuExplorer({
                 </div>
 
                 {/* Cards Grid */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-6">
+                <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-2.5 sm:gap-6">
                   {categoryItems.map((item, i) => (
                     <MenuCard
                       key={item.id}

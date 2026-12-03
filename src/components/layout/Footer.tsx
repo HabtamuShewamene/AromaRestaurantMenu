@@ -8,7 +8,7 @@ export default function Footer() {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className={`border-t border-border bg-card/80 pt-10 pb-24 md:py-16 backdrop-blur-xl ${locale === "am" ? "font-amharic" : ""}`}>
+    <footer className={`border-t border-border bg-card/80 pt-12 pb-28 md:py-16 backdrop-blur-xl ${locale === "am" ? "font-amharic" : ""}`}>
       <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 sm:gap-12 px-4 sm:px-6 lg:px-8 md:grid-cols-3">
         {/* Brand column */}
         <div className="col-span-1 md:col-span-2">
@@ -77,7 +77,7 @@ export default function Footer() {
         </div>
       </div>
 
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-8 mt-8 sm:pt-12 sm:mt-12 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4 text-xs text-muted-foreground text-center sm:text-left">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-8 sm:pt-12 mt-8 sm:mt-12 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4 text-xs text-muted-foreground text-center sm:text-left">
         <p>{t("footer.rights").replace("{year}", String(currentYear))}</p>
         <p>{t("footer.crafted")}</p>
       </div>
