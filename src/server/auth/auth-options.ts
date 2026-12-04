@@ -1,7 +1,7 @@
 import { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import prisma from "@/server/db/prisma";
-import { verifyPassword } from "@/server/auth/password";
+import { hashPassword, verifyPassword } from "@/server/auth/password";
 
 type AppRole = "ADMIN" | "CUSTOMER" | "CLIENT";
 
@@ -32,6 +32,19 @@ export const authOptions: NextAuthOptions = {
 
         const isPasswordCorrect = await verifyPassword(credentials.password, user.password);
         if (!isPasswordCorrect) return null;
+
+        // Upgrade legacy bcrypt hashes to faster native scrypt once so future logins don't pay JS bcrypt cost
+        if (!user.password.startsWith("scrypt:")) {
+          try {
+            const upgradedHash = await hashPassword(credentials.password);
+            await prisma.user.update({
+              where: { id: user.id },
+              data: { password: upgradedHash },
+            });
+          } catch {
+            // non-fatal
+          }
+        }
 
         return {
           id: user.id,

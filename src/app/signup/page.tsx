@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { getCsrfToken, signIn } from "next-auth/react";
+import { useEffect, useRef, useState } from "react";
+import { getCsrfToken } from "next-auth/react";
 import { ArrowRight, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -13,13 +13,22 @@ export default function SignupPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const csrfTokenRef = useRef<string | null>(null);
   const router = useRouter();
   const { locale, t } = useLanguage();
 
   useEffect(() => {
-    void getCsrfToken();
+    let active = true;
+    void getCsrfToken().then((token) => {
+      if (active && token) {
+        csrfTokenRef.current = token;
+      }
+    });
     router.prefetch("/");
     router.prefetch("/menu");
+    return () => {
+      active = false;
+    };
   }, [router]);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -43,17 +52,28 @@ export default function SignupPage() {
         throw new Error(data.message || "Failed to create account");
       }
 
-      const signInResult = await signIn("credentials", {
-        email: normalizedEmail,
-        password,
-        redirect: false,
+      const csrfToken = csrfTokenRef.current || (await getCsrfToken()) || "";
+      const loginRes = await fetch("/api/auth/callback/credentials", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/x-www-form-urlencoded",
+        },
+        body: new URLSearchParams({
+          csrfToken,
+          email: normalizedEmail,
+          password,
+          json: "true",
+          callbackUrl: "/",
+        }).toString(),
       });
 
-      if (signInResult?.error) {
-        router.push("/login");
-      } else {
-        router.push("/");
+      const loginData = await loginRes.json().catch(() => null);
+      if (!loginRes.ok || (typeof loginData?.url === "string" && loginData.url.includes("error="))) {
+        window.location.assign("/login");
+        return;
       }
+
+      window.location.assign("/");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong");
       setIsLoading(false);

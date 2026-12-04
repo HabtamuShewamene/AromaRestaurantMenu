@@ -1,25 +1,41 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { getCsrfToken, getSession, signIn } from "next-auth/react";
+import { useEffect, useRef, useState } from "react";
+import { getCsrfToken } from "next-auth/react";
 import { ArrowRight, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLanguage } from "@/components/providers/LanguageProvider";
+
+function getSafeCallbackUrl(): string | null {
+  if (typeof window === "undefined") return null;
+  const raw = new URLSearchParams(window.location.search).get("callbackUrl");
+  if (!raw || !raw.startsWith("/") || raw.startsWith("//")) return null;
+  return raw;
+}
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const csrfTokenRef = useRef<string | null>(null);
   const router = useRouter();
   const { locale, t } = useLanguage();
 
   useEffect(() => {
-    void getCsrfToken();
+    let active = true;
+    void getCsrfToken().then((token) => {
+      if (active && token) {
+        csrfTokenRef.current = token;
+      }
+    });
+    // Prefetch only public routes — never prefetch protected /admin routes before login
     router.prefetch("/");
     router.prefetch("/menu");
-    router.prefetch("/admin/dashboard");
+    return () => {
+      active = false;
+    };
   }, [router]);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -29,28 +45,55 @@ export default function LoginPage() {
     setIsLoading(true);
 
     try {
-      const result = await signIn("credentials", {
-        email: email.trim().toLowerCase(),
-        password,
-        redirect: false,
-      });
+      const callbackUrl = getSafeCallbackUrl();
+      const postCredentials = async (token: string) => {
+        const res = await fetch("/api/auth/callback/credentials", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/x-www-form-urlencoded",
+          },
+          body: new URLSearchParams({
+            csrfToken: token,
+            email: email.trim().toLowerCase(),
+            password,
+            json: "true",
+            callbackUrl: callbackUrl || "/",
+          }).toString(),
+        });
+        const data = await res.json().catch(() => null);
+        return { res, data };
+      };
 
-      if (result?.error) {
+      let csrfToken = csrfTokenRef.current || (await getCsrfToken()) || "";
+      csrfTokenRef.current = csrfToken;
+
+      let { res, data } = await postCredentials(csrfToken);
+
+      if (typeof data?.url === "string" && data.url.includes("csrf=true")) {
+        csrfToken = (await getCsrfToken()) || "";
+        csrfTokenRef.current = csrfToken;
+        ({ res, data } = await postCredentials(csrfToken));
+      }
+
+      const hasAuthError =
+        !res.ok ||
+        (typeof data?.url === "string" && data.url.includes("error="));
+
+      if (hasAuthError) {
         setError("Invalid email or password");
         setIsLoading(false);
         return;
       }
 
-      const searchParams = new URLSearchParams(window.location.search);
-      const callbackUrl = searchParams.get("callbackUrl");
       if (callbackUrl) {
-        router.push(callbackUrl);
+        window.location.assign(callbackUrl);
         return;
       }
 
-      const session = await getSession();
-      const target = session?.user?.role === "ADMIN" ? "/admin/dashboard" : "/";
-      router.push(target);
+      const sessionRes = await fetch("/api/auth/session", { cache: "no-store" });
+      const sessionData = await sessionRes.json().catch(() => null);
+      const target = sessionData?.user?.role === "ADMIN" ? "/admin/dashboard" : "/";
+      window.location.assign(target);
     } catch {
       setError("Unable to sign in right now. Please try again.");
       setIsLoading(false);
