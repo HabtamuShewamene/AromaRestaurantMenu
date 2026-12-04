@@ -12,7 +12,10 @@ import {
   LogOut,
   Menu as MenuIcon,
   X,
-  Home
+  Home,
+  Store,
+  Eye,
+  ExternalLink
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -28,7 +31,14 @@ export default function AdminLayout({
   const pathname = usePathname();
   const [isMoreMenuOpen, setIsMoreMenuOpen] = useState(false);
 
-  const navGroups = [
+  type NavItem = {
+    label: string;
+    href: string;
+    icon: typeof LayoutDashboard;
+    external?: boolean;
+  };
+
+  const navGroups: Array<{ label: string; items: NavItem[] }> = [
     {
       label: "MAIN",
       items: [
@@ -53,6 +63,13 @@ export default function AdminLayout({
       label: "RESTAURANT",
       items: [
         { label: "Tables & QR", href: "/admin/tables", icon: QrCode },
+      ],
+    },
+    {
+      label: "PUBLIC VIEW",
+      items: [
+        { label: "Storefront Preview", href: "/admin/preview", icon: Eye },
+        { label: "Open Customer Site", href: "/", icon: Store, external: true },
       ],
     },
     {
@@ -95,20 +112,28 @@ export default function AdminLayout({
                 </p>
                 {group.items.map((item) => {
                   const Icon = item.icon;
-                  const isActive = pathname === item.href || (item.href !== "/admin" && pathname.startsWith(item.href));
+                  const isExternal = Boolean(item.external);
+                  const isActive =
+                    !isExternal &&
+                    (pathname === item.href || (item.href !== "/admin" && pathname.startsWith(item.href)));
 
                   return (
                     <Link
                       key={item.label}
                       href={item.href}
-                      className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-xs font-semibold transition-all ${
+                      target={isExternal ? "_blank" : undefined}
+                      rel={isExternal ? "noopener noreferrer" : undefined}
+                      className={`flex items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-xs font-semibold transition-all ${
                         isActive
                           ? "bg-primary/10 text-primary border border-primary/20"
                           : "text-muted-foreground hover:bg-foreground/5 hover:text-foreground"
                       }`}
                     >
-                      <Icon className={`h-4 w-4 ${isActive ? "text-primary" : "text-muted-foreground"}`} />
-                      <span>{item.label}</span>
+                      <span className="flex items-center gap-3">
+                        <Icon className={`h-4 w-4 ${isActive ? "text-primary" : "text-muted-foreground"}`} />
+                        <span>{item.label}</span>
+                      </span>
+                      {isExternal && <ExternalLink className="h-3.5 w-3.5 opacity-60" />}
                     </Link>
                   );
                 })}
@@ -133,52 +158,66 @@ export default function AdminLayout({
       </aside>
 
       {/* --- MOBILE HEADER --- */}
-      <header className="md:hidden fixed top-0 left-0 right-0 z-40 h-16 bg-card border-b border-border flex items-center justify-between px-4">
-        <Link href="/admin/dashboard" className="flex items-center gap-2">
-          <img src="/aroma-logo.png?v=3" alt="Aroma Logo" className="w-8 h-8 object-contain" />
-          <div className="flex flex-col">
+      <header className="md:hidden fixed top-0 left-0 right-0 z-50 h-16 bg-card/95 backdrop-blur-xl border-b border-border flex items-center justify-between px-3 sm:px-4">
+        <Link href="/admin/dashboard" className="flex items-center gap-2 min-w-0">
+          <img src="/aroma-logo.png?v=3" alt="Aroma Logo" className="w-8 h-8 object-contain shrink-0" />
+          <div className="flex flex-col min-w-0">
             <span className="text-sm font-bold tracking-tight text-foreground font-playfair leading-none">AROMA</span>
             <span className="text-[8px] tracking-[0.2em] text-primary font-semibold uppercase">Admin</span>
           </div>
         </Link>
-        <ThemeToggle />
+        <div className="flex items-center gap-2 shrink-0">
+          <Link
+            href="/admin/preview"
+            className={`inline-flex items-center gap-1.5 h-9 px-3 rounded-xl border text-xs font-bold transition-colors ${
+              pathname === "/admin/preview"
+                ? "bg-primary text-primary-foreground border-primary"
+                : "bg-primary/10 border-primary/25 text-primary hover:bg-primary/20"
+            }`}
+          >
+            <Eye className="w-3.5 h-3.5" />
+            <span>Public View</span>
+          </Link>
+          <ThemeToggle />
+        </div>
       </header>
 
       {/* --- MAIN CONTENT --- */}
       {/* pt-20 for mobile header, pb-24 for mobile bottom nav, md:ml-64 for desktop sidebar */}
-      <main className="flex-1 md:ml-64 pt-20 pb-24 md:pt-8 md:pb-8 p-4 sm:p-8 min-h-screen overflow-x-hidden w-full">
+      <main className="flex-1 md:ml-64 pt-20 pb-24 md:pt-8 md:pb-8 px-3.5 sm:px-6 md:p-8 min-h-screen overflow-x-hidden w-full">
         {children}
       </main>
 
       {/* --- MOBILE BOTTOM NAV --- */}
-      <div className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-card border-t border-border pb-safe">
-        <div className="flex items-center justify-around h-16 px-2">
+      <div className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-card/95 backdrop-blur-xl border-t border-border" style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}>
+        <div className="flex items-center justify-around h-16 px-1.5">
           {bottomNavItems.map((item) => {
             const Icon = item.icon;
-            const isActive = pathname === item.href || (item.href !== "/admin" && pathname.startsWith(item.href));
+            const isActive = !isMoreMenuOpen && (pathname === item.href || (item.href !== "/admin" && pathname.startsWith(item.href)));
             
             return (
               <Link
                 key={item.label}
                 href={item.href}
-                className={`flex flex-col items-center justify-center w-full h-full gap-1 transition-colors ${
-                  isActive ? "text-primary" : "text-muted-foreground hover:text-foreground"
+                onClick={() => setIsMoreMenuOpen(false)}
+                className={`flex flex-col items-center justify-center flex-1 h-12 rounded-xl gap-1 transition-colors ${
+                  isActive ? "text-primary bg-primary/10" : "text-muted-foreground hover:text-foreground"
                 }`}
               >
-                <Icon className={`h-5 w-5 ${isActive ? "fill-primary/20" : ""}`} />
-                <span className="text-[10px] font-semibold">{item.label}</span>
+                <Icon className={`h-[18px] w-[18px] ${isActive ? "text-primary" : ""}`} />
+                <span className="text-[10px] font-semibold leading-none">{item.label}</span>
               </Link>
             );
           })}
           
           <button 
             onClick={() => setIsMoreMenuOpen(!isMoreMenuOpen)}
-            className={`flex flex-col items-center justify-center w-full h-full gap-1 transition-colors ${
-              isMoreMenuOpen ? "text-primary" : "text-muted-foreground hover:text-foreground"
+            className={`flex flex-col items-center justify-center flex-1 h-12 rounded-xl gap-1 transition-colors cursor-pointer ${
+              isMoreMenuOpen ? "text-primary bg-primary/10" : "text-muted-foreground hover:text-foreground"
             }`}
           >
-            {isMoreMenuOpen ? <X className="h-5 w-5" /> : <MenuIcon className="h-5 w-5" />}
-            <span className="text-[10px] font-semibold">{isMoreMenuOpen ? "Close" : "More"}</span>
+            {isMoreMenuOpen ? <X className="h-[18px] w-[18px]" /> : <MenuIcon className="h-[18px] w-[18px]" />}
+            <span className="text-[10px] font-semibold leading-none">{isMoreMenuOpen ? "Close" : "More"}</span>
           </button>
         </div>
       </div>
@@ -186,61 +225,56 @@ export default function AdminLayout({
       {/* --- MOBILE MORE MENU --- */}
       {isMoreMenuOpen && (
         <div className="md:hidden fixed inset-0 z-40 bg-background flex flex-col pt-16 pb-20 overflow-y-auto animate-in fade-in duration-200">
-          {/* Header */}
-          <div className="flex items-center justify-between px-5 py-4 border-b border-border">
-            <span className="text-lg font-bold text-foreground">Navigation</span>
-            <button
-              onClick={() => setIsMoreMenuOpen(false)}
-              className="p-2 rounded-xl bg-foreground/5 text-muted-foreground hover:text-foreground transition-colors"
-            >
-              <X className="h-5 w-5" />
-            </button>
-          </div>
-
-          {/* Nav Items */}
-          <div className="flex-1 px-5 py-4 space-y-2">
+          {/* Nav Items Grid */}
+          <div className="flex-1 px-4 py-4 space-y-5">
             {navGroups.map((group) => (
               <div key={group.label}>
-                <p className="text-[10px] font-bold tracking-widest text-muted-foreground uppercase px-2 mb-2 mt-4">
+                <p className="text-[10px] font-bold tracking-widest text-muted-foreground uppercase px-1 mb-2">
                   {group.label}
                 </p>
-                {group.items.map((item) => {
-                  const Icon = item.icon;
-                  const isActive = pathname === item.href || (item.href !== "/admin" && pathname.startsWith(item.href));
+                <div className="grid grid-cols-2 gap-2.5">
+                  {group.items.map((item) => {
+                    const Icon = item.icon;
+                    const isExternal = Boolean(item.external);
+                    const isActive =
+                      !isExternal &&
+                      (pathname === item.href || (item.href !== "/admin" && pathname.startsWith(item.href)));
 
-                  return (
-                    <Link
-                      key={item.label}
-                      href={item.href}
-                      onClick={() => setIsMoreMenuOpen(false)}
-                      className={`flex items-center gap-4 w-full px-4 py-4 rounded-2xl transition-all mb-1 ${
-                        isActive
-                          ? "bg-primary/10 border border-primary/20 text-primary"
-                          : "bg-card border border-border text-foreground hover:bg-foreground/5"
-                      }`}
-                    >
-                      <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${isActive ? "bg-primary/20" : "bg-foreground/5"}`}>
-                        <Icon className={`h-5 w-5 ${isActive ? "text-primary" : "text-muted-foreground"}`} />
-                      </div>
-                      <span className="text-base font-semibold">{item.label}</span>
-                      {isActive && <div className="ml-auto w-2 h-2 rounded-full bg-primary" />}
-                    </Link>
-                  );
-                })}
+                    return (
+                      <Link
+                        key={item.label}
+                        href={item.href}
+                        target={isExternal ? "_blank" : undefined}
+                        rel={isExternal ? "noopener noreferrer" : undefined}
+                        onClick={() => setIsMoreMenuOpen(false)}
+                        className={`flex items-center gap-3 w-full px-3.5 py-3 rounded-2xl transition-all ${
+                          group.items.length === 1 ? "col-span-2" : ""
+                        } ${
+                          isActive
+                            ? "bg-primary/12 border border-primary/30 text-primary"
+                            : "bg-card border border-border text-foreground hover:bg-foreground/5"
+                        }`}
+                      >
+                        <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${isActive ? "bg-primary/20" : "bg-secondary"}`}>
+                          <Icon className={`h-4 w-4 ${isActive ? "text-primary" : "text-muted-foreground"}`} />
+                        </div>
+                        <span className="text-xs font-bold leading-tight line-clamp-2">{item.label}</span>
+                      </Link>
+                    );
+                  })}
+                </div>
               </div>
             ))}
           </div>
 
           {/* Logout */}
-          <div className="px-5 pb-2">
+          <div className="px-4 pb-3 pt-2 border-t border-border">
             <button 
               onClick={() => signOut({ callbackUrl: "/login" })}
-              className="w-full flex items-center gap-4 px-4 py-4 rounded-2xl bg-red-500/10 border border-red-500/20 text-red-500 font-semibold cursor-pointer"
+              className="w-full flex items-center justify-center gap-2.5 px-4 py-3 rounded-2xl bg-red-500/10 border border-red-500/20 text-red-500 font-bold text-sm cursor-pointer"
             >
-              <div className="w-10 h-10 rounded-xl bg-red-500/10 flex items-center justify-center">
-                <LogOut className="h-5 w-5" />
-              </div>
-              <span className="text-base">Logout</span>
+              <LogOut className="h-4 w-4" />
+              <span>Logout</span>
             </button>
           </div>
         </div>

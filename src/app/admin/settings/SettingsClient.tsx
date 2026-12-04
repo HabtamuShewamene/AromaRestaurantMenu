@@ -73,7 +73,7 @@ export default function SettingsClient({ user }: { user: any }) {
   return (
     <div className="min-h-screen pb-12 max-w-3xl mx-auto space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-2 sticky top-0 md:relative z-20 bg-background/95 backdrop-blur-md pt-2 pb-4 border-b border-border md:border-none">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 mb-2">
         <div>
           <h1 className="text-2xl md:text-3xl font-extrabold text-foreground tracking-tight">System Settings</h1>
           <p className="text-sm text-muted-foreground mt-1">

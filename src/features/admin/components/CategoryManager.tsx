@@ -188,7 +188,7 @@ export default function CategoryManager() {
   return (
     <div className="relative min-h-screen">
       {/* ── Page Header ── */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 md:mb-8 sticky top-0 md:relative z-20 bg-background/95 backdrop-blur-md pt-2 pb-4 border-b border-border md:border-none">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 mb-5 md:mb-7">
         <div>
           <h1 className="text-2xl md:text-3xl font-extrabold text-foreground tracking-tight">Categories</h1>
           <p className="text-sm text-muted-foreground mt-1 hidden sm:block">

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState, useCallback } from "react";
 import { OrderRecord, MenuItemRecord } from "@/shared/types/app";
-import { ShoppingBag, ArrowRight, RefreshCw, ChefHat, BellRing, Check, Utensils, QrCode, Plus } from "lucide-react";
+import { ShoppingBag, ArrowRight, RefreshCw, ChefHat, BellRing, Check, Eye, QrCode, Plus } from "lucide-react";
 
 export default function AdminDashboardContent() {
   const [dateStr, setDateStr] = useState("");
@@ -133,50 +133,69 @@ export default function AdminDashboardContent() {
   const avgOrderValue = displayOrders.length > 0 ? todayRevenue / displayOrders.length : 0;
 
   return (
-    <div className="space-y-8 max-w-6xl mx-auto">
+    <div className="space-y-5 sm:space-y-8 max-w-6xl mx-auto">
       {/* ── Header ── */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-3">
-            <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight text-foreground mb-1">
-              Dashboard
-            </h1>
-            {isRefreshing && <RefreshCw className="w-5 h-5 text-primary animate-spin" />}
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <div className="flex items-center gap-2.5">
+              <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight text-foreground">
+                Dashboard
+              </h1>
+              {isRefreshing && <RefreshCw className="w-4 h-4 sm:w-5 sm:h-5 text-primary animate-spin" />}
+            </div>
+            <p className="text-xs sm:text-sm text-muted-foreground mt-1">
+              {dateStr ? `${dateStr} · Live Restaurant Operations` : "Loading..."}
+            </p>
           </div>
-          <p className="text-sm text-muted-foreground">
-            {dateStr ? `${dateStr} · Live Restaurant Operations` : "Loading..."}
-          </p>
+          <button
+            onClick={() => {
+              setIsRefreshing(true);
+              fetchDashboardData(true).finally(() => setIsRefreshing(false));
+            }}
+            className="sm:hidden p-2.5 rounded-xl bg-card border border-border text-muted-foreground hover:text-foreground transition-colors cursor-pointer shrink-0"
+            title="Refresh Dashboard"
+          >
+            <RefreshCw className={`w-4 h-4 ${isRefreshing ? "animate-spin" : ""}`} />
+          </button>
         </div>
 
         {/* Quick Shortcut Buttons */}
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
           <Link
             href="/kitchen"
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary/10 border border-primary/20 text-primary text-xs font-bold hover:bg-primary hover:text-primary-foreground transition-colors cursor-pointer"
+            className="flex items-center justify-center sm:justify-start gap-2 px-3.5 py-2.5 rounded-xl bg-primary/10 border border-primary/20 text-primary text-xs font-bold hover:bg-primary hover:text-primary-foreground transition-colors cursor-pointer"
           >
-            <ChefHat className="w-4 h-4" />
+            <ChefHat className="w-4 h-4 shrink-0" />
             <span>Kitchen KDS</span>
           </Link>
           <Link
             href="/admin/tables"
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-secondary border border-border text-foreground text-xs font-bold hover:bg-secondary/70 transition-colors cursor-pointer"
+            className="flex items-center justify-center sm:justify-start gap-2 px-3.5 py-2.5 rounded-xl bg-card border border-border text-foreground text-xs font-bold hover:bg-secondary/70 transition-colors cursor-pointer"
           >
-            <QrCode className="w-4 h-4" />
+            <QrCode className="w-4 h-4 shrink-0" />
             <span>Tables & QR</span>
           </Link>
           <Link
             href="/admin/menu"
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-secondary border border-border text-foreground text-xs font-bold hover:bg-secondary/70 transition-colors cursor-pointer"
+            className="flex items-center justify-center sm:justify-start gap-2 px-3.5 py-2.5 rounded-xl bg-card border border-border text-foreground text-xs font-bold hover:bg-secondary/70 transition-colors cursor-pointer"
           >
-            <Plus className="w-4 h-4" />
+            <Plus className="w-4 h-4 shrink-0" />
             <span>Manage Menu</span>
+          </Link>
+          <Link
+            href="/admin/preview"
+            className="flex items-center justify-center sm:justify-start gap-2 px-3.5 py-2.5 rounded-xl bg-card border border-border text-foreground text-xs font-bold hover:border-primary/40 hover:text-primary transition-colors cursor-pointer"
+          >
+            <Eye className="w-4 h-4 shrink-0 text-primary" />
+            <span>Public View</span>
           </Link>
           <button
             onClick={() => {
               setIsRefreshing(true);
               fetchDashboardData(true).finally(() => setIsRefreshing(false));
             }}
-            className="p-2.5 rounded-xl bg-secondary border border-border text-muted-foreground hover:text-foreground hover:bg-secondary/70 transition-colors cursor-pointer"
+            className="hidden sm:inline-flex p-2.5 rounded-xl bg-card border border-border text-muted-foreground hover:text-foreground hover:bg-secondary/70 transition-colors cursor-pointer"
             title="Refresh Dashboard"
           >
             <RefreshCw className={`w-4 h-4 ${isRefreshing ? "animate-spin" : ""}`} />
@@ -243,48 +262,53 @@ export default function AdminDashboardContent() {
       )}
 
       {/* ── Operational Metrics ── */}
-      <div className="grid gap-4 grid-cols-2 lg:grid-cols-5">
+      <div className="grid gap-2.5 sm:gap-4 grid-cols-2 lg:grid-cols-5">
         <StatCard title="NEW ORDERS" value={newOrdersCount} color="text-amber-500" highlight={newOrdersCount > 0} />
         <StatCard title="IN PREPARATION" value={preparingOrdersCount} color="text-blue-500" />
         <StatCard title="READY TO SERVE" value={readyOrdersCount} color="text-green-500" highlight={readyOrdersCount > 0} />
         <StatCard title="ACTIVE REVENUE" value={`${Math.round(todayRevenue).toLocaleString()} ETB`} color="text-primary" />
-        <StatCard title="AVG ORDER VALUE" value={`${Math.round(avgOrderValue).toLocaleString()} ETB`} color="text-foreground" />
+        <StatCard
+          title="AVG ORDER VALUE"
+          value={`${Math.round(avgOrderValue).toLocaleString()} ETB`}
+          color="text-foreground"
+          className="col-span-2 lg:col-span-1"
+        />
       </div>
 
       {/* Secondary Metrics */}
-      <div className="grid gap-4 grid-cols-2 sm:grid-cols-3">
-        <div className="bg-card p-4 rounded-2xl border border-border flex items-center justify-between">
-          <span className="text-xs font-semibold text-muted-foreground">Total Menu Items</span>
-          <span className="text-xl font-black text-foreground">{menuItems.length}</span>
+      <div className="grid gap-2.5 sm:gap-4 grid-cols-2 sm:grid-cols-3">
+        <div className="bg-card p-3.5 sm:p-4 rounded-2xl border border-border flex items-center justify-between gap-2">
+          <span className="text-[11px] sm:text-xs font-semibold text-muted-foreground">Total Menu Items</span>
+          <span className="text-lg sm:text-xl font-black text-foreground">{menuItems.length}</span>
         </div>
-        <div className="bg-card p-4 rounded-2xl border border-border flex items-center justify-between">
-          <span className="text-xs font-semibold text-muted-foreground">Unavailable Dishes</span>
-          <span className={`text-xl font-black ${unavailableItemsCount > 0 ? "text-red-500" : "text-muted-foreground"}`}>
+        <div className="bg-card p-3.5 sm:p-4 rounded-2xl border border-border flex items-center justify-between gap-2">
+          <span className="text-[11px] sm:text-xs font-semibold text-muted-foreground">Unavailable Dishes</span>
+          <span className={`text-lg sm:text-xl font-black ${unavailableItemsCount > 0 ? "text-red-500" : "text-muted-foreground"}`}>
             {unavailableItemsCount}
           </span>
         </div>
-        <div className="bg-card p-4 rounded-2xl border border-border flex items-center justify-between col-span-2 sm:col-span-1">
-          <span className="text-xs font-semibold text-muted-foreground">Active Dining Sessions</span>
-          <span className="text-xl font-black text-primary">{activeOrders.length}</span>
+        <div className="bg-card p-3.5 sm:p-4 rounded-2xl border border-border flex items-center justify-between col-span-2 sm:col-span-1 gap-2">
+          <span className="text-[11px] sm:text-xs font-semibold text-muted-foreground">Active Dining Sessions</span>
+          <span className="text-lg sm:text-xl font-black text-primary">{activeOrders.length}</span>
         </div>
       </div>
 
       {/* ── Live Order Feed ── */}
-      <div className="bg-card rounded-3xl p-6 border border-border flex flex-col">
-        <div className="flex items-center justify-between mb-6">
+      <div className="bg-card rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-border flex flex-col">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-4 sm:mb-6">
           <div>
-            <h2 className="text-xl font-bold text-foreground">Live Order Feed</h2>
-            <p className="text-sm text-muted-foreground mt-1">
+            <h2 className="text-lg sm:text-xl font-bold text-foreground">Live Order Feed</h2>
+            <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
               Active kitchen and guest dining orders ({displayOrders.length})
             </p>
           </div>
-          <Link href="/admin/orders" className="text-sm font-bold text-primary hover:underline flex items-center gap-1">
+          <Link href="/admin/orders" className="text-xs sm:text-sm font-bold text-primary hover:underline flex items-center gap-1 shrink-0">
             View all orders <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
 
         {isLoading ? (
-          <div className="animate-pulse space-y-4">
+          <div className="animate-pulse space-y-3 sm:space-y-4">
             {[1, 2, 3].map((i) => (
               <div key={i} className="h-16 bg-secondary rounded-xl"></div>
             ))}
@@ -300,7 +324,7 @@ export default function AdminDashboardContent() {
             </p>
           </div>
         ) : (
-          <div className="space-y-3">
+          <div className="space-y-2.5 sm:space-y-3">
             {displayOrders.slice(0, 10).map((order) => {
               const time = new Date(order.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
               const tableText = order.tableNumber ? `Table #${order.tableNumber}` : order.orderType === "TAKEAWAY" ? "Takeaway" : "Guest Diner";
@@ -319,21 +343,21 @@ export default function AdminDashboardContent() {
 
               return (
                 <Link key={order.id} href="/admin/orders" className="block group">
-                  <div className="flex items-center justify-between p-4 rounded-xl border border-border/40 hover:border-border hover:bg-secondary/60 transition-colors">
-                    <div className="flex items-center gap-4">
-                      <div className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center font-bold text-xs text-muted-foreground font-mono">
+                  <div className="flex items-center justify-between gap-2.5 p-3 sm:p-4 rounded-xl border border-border/50 hover:border-border hover:bg-secondary/60 transition-colors">
+                    <div className="flex items-center gap-3 min-w-0 flex-1">
+                      <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-secondary flex items-center justify-center font-bold text-[10px] sm:text-xs text-muted-foreground font-mono shrink-0">
                         #{order.id.slice(0, 4).toUpperCase()}
                       </div>
-                      <div>
-                        <p className="font-bold text-foreground group-hover:text-primary transition-colors">
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm sm:text-base font-bold text-foreground group-hover:text-primary transition-colors truncate">
                           {tableText} {order.customerName ? `· ${order.customerName}` : ""}
                         </p>
-                        <p className="text-xs text-muted-foreground">
-                          {itemCount} item{itemCount !== 1 ? "s" : ""} · {order.totalAmount.toFixed(2)} ETB · {time}
+                        <p className="text-[11px] sm:text-xs text-muted-foreground truncate">
+                          {itemCount} item{itemCount !== 1 ? "s" : ""} · {order.totalAmount.toFixed(0)} ETB · {time}
                         </p>
                       </div>
                     </div>
-                    <div className={`px-3 py-1 text-xs font-bold uppercase tracking-wider rounded-full border ${statusColor}`}>
+                    <div className={`px-2.5 py-1 text-[10px] sm:text-xs font-bold uppercase tracking-wider rounded-full border shrink-0 ${statusColor}`}>
                       {order.status}
                     </div>
                   </div>
@@ -352,20 +376,22 @@ function StatCard({
   value,
   color,
   highlight = false,
+  className = "",
 }: {
   title: string;
   value: string | number;
   color: string;
   highlight?: boolean;
+  className?: string;
 }) {
   return (
     <div
-      className={`bg-card p-5 rounded-2xl border flex flex-col justify-between h-32 transition-all ${
+      className={`bg-card p-3.5 sm:p-5 rounded-2xl border flex flex-col justify-between gap-2 sm:h-28 transition-all ${
         highlight ? "border-primary/40 shadow-[0_0_15px_rgba(139,212,63,0.1)]" : "border-border"
-      }`}
+      } ${className}`}
     >
       <h3 className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">{title}</h3>
-      <div className={`text-2xl sm:text-3xl font-black ${color} tracking-tight`}>{value}</div>
+      <div className={`text-xl sm:text-3xl font-black ${color} tracking-tight`}>{value}</div>
     </div>
   );
 }

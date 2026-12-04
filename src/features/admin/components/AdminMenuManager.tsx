@@ -180,7 +180,7 @@ export default function AdminMenuManager() {
   return (
     <div className="relative min-h-screen">
       {/* ── Page Header ── */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 md:mb-8 sticky top-0 md:relative z-20 bg-background/95 backdrop-blur-md pt-2 pb-4 border-b border-border md:border-none w-full">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 md:mb-7 w-full">
         <div>
           <h1 className="text-2xl md:text-3xl font-extrabold text-foreground tracking-tight">Menu Management</h1>
           <p className="text-sm text-muted-foreground mt-1 hidden sm:block">
