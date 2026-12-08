@@ -18,15 +18,25 @@ export async function PUT(request: NextRequest, context: RouteContext) {
 
     const { id } = await context.params;
     const body = await request.json();
+    const trimmedName = typeof body.name === "string" ? body.name.trim() : "";
+    const trimmedNameAm = typeof body.nameAm === "string" ? body.nameAm.trim() : "";
+
+    if (!trimmedName || !trimmedNameAm) {
+      return NextResponse.json(
+        { message: "Both English and Amharic category names are required" },
+        { status: 400 }
+      );
+    }
+
     const category = await prisma.category.update({
       where: { id },
       data: {
-        name: body.name,
-        nameAm: body.nameAm,
-        slug: slugify(String(body.slug ?? body.name)),
+        name: trimmedName,
+        nameAm: trimmedNameAm,
+        slug: slugify(String(body.slug ?? trimmedName)),
         image: body.image,
-        description: body.description,
-        descriptionAm: body.descriptionAm,
+        description: typeof body.description === "string" ? body.description.trim() || null : null,
+        descriptionAm: typeof body.descriptionAm === "string" ? body.descriptionAm.trim() || null : null,
         status: body.status ?? true,
         orderIndex: body.orderIndex ?? 0,
       },

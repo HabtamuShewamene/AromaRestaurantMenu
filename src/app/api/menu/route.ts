@@ -35,9 +35,14 @@ export async function POST(request: NextRequest) {
 
     const body = await request.json();
     const price = Number(body.price);
+    const trimmedName = typeof body.name === "string" ? body.name.trim() : "";
+    const trimmedNameAm = typeof body.nameAm === "string" ? body.nameAm.trim() : "";
 
-    if (!body.name || isNaN(price) || price < 0) {
-      return NextResponse.json({ message: "Valid item name and non-negative price are required" }, { status: 400 });
+    if (!trimmedName || !trimmedNameAm || isNaN(price) || price < 0) {
+      return NextResponse.json(
+        { message: "Both English and Amharic item names and a non-negative price are required" },
+        { status: 400 }
+      );
     }
 
     let categoryId = body.categoryId || body.category;
@@ -46,11 +51,19 @@ export async function POST(request: NextRequest) {
     }
 
     if (body.categoryName && !categoryId) {
-      const slug = slugify(String(body.categoryName));
+      const catName = String(body.categoryName).trim();
+      const catNameAm = typeof body.categoryNameAm === "string" ? body.categoryNameAm.trim() : "";
+      if (!catName || !catNameAm) {
+        return NextResponse.json(
+          { message: "Both English and Amharic category names are required" },
+          { status: 400 }
+        );
+      }
+      const slug = slugify(catName);
       const category = await prisma.category.upsert({
         where: { slug },
         update: {},
-        create: { name: body.categoryName, slug },
+        create: { name: catName, nameAm: catNameAm, slug },
       });
       categoryId = category.id;
     }
@@ -75,8 +88,8 @@ export async function POST(request: NextRequest) {
 
     const item = await prisma.menuItem.create({
       data: {
-        name: body.name.trim(),
-        nameAm: body.nameAm ? body.nameAm.trim() : null,
+        name: trimmedName,
+        nameAm: trimmedNameAm,
         price,
         description: body.description ? body.description.trim() : "",
         descriptionAm: body.descriptionAm ? body.descriptionAm.trim() : null,

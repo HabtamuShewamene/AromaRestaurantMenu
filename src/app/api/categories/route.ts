@@ -67,19 +67,25 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json();
-    if (!body.name) {
-      return NextResponse.json({ message: "Category name is required" }, { status: 400 });
+    const trimmedName = typeof body.name === "string" ? body.name.trim() : "";
+    const trimmedNameAm = typeof body.nameAm === "string" ? body.nameAm.trim() : "";
+
+    if (!trimmedName || !trimmedNameAm) {
+      return NextResponse.json(
+        { message: "Both English and Amharic category names are required" },
+        { status: 400 }
+      );
     }
-    const slug = slugify(String(body.slug ?? body.name));
+    const slug = slugify(String(body.slug ?? trimmedName));
 
     const category = await prisma.category.create({
       data: {
-        name: body.name,
-        nameAm: body.nameAm,
+        name: trimmedName,
+        nameAm: trimmedNameAm,
         slug,
         image: body.image,
-        description: body.description,
-        descriptionAm: body.descriptionAm,
+        description: typeof body.description === "string" ? body.description.trim() || null : null,
+        descriptionAm: typeof body.descriptionAm === "string" ? body.descriptionAm.trim() || null : null,
         status: body.status ?? true,
         orderIndex: body.orderIndex ?? 0,
       },

@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { CategoryRecord } from "@/shared/types/app";
-import { Pencil, Trash2, Plus, X, Upload, CheckCircle2 } from "lucide-react";
+import { Pencil, Trash2, Plus, X, Upload, Languages, Loader2 } from "lucide-react";
 
 export default function CategoryManager() {
   const [categories, setCategories] = useState<CategoryRecord[]>([]);
@@ -20,8 +20,10 @@ export default function CategoryManager() {
   const [orderIndex, setOrderIndex] = useState("0");
 
   const [message, setMessage] = useState("");
+  const [formError, setFormError] = useState("");
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
+  const [isTranslating, setIsTranslating] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [uploadError, setUploadError] = useState("");
 
@@ -78,6 +80,47 @@ export default function CategoryManager() {
     setIsFormOpen(false);
     setEditingCategory(null);
     setUploadError("");
+    setFormError("");
+  };
+
+  const handleAutoTranslate = async () => {
+    if (!name.trim() && !nameAm.trim() && !description.trim() && !descriptionAm.trim()) {
+      setFormError("Enter at least one English or Amharic field to auto-translate.");
+      return;
+    }
+
+    setIsTranslating(true);
+    setFormError("");
+
+    try {
+      const res = await fetch("/api/admin/translate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          kind: "category",
+          name,
+          nameAm,
+          description,
+          descriptionAm,
+        }),
+      });
+      const data = await res.json();
+
+      if (data) {
+        if (data.name) setName(data.name);
+        if (data.nameAm) setNameAm(data.nameAm);
+        if (data.description) setDescription(data.description);
+        if (data.descriptionAm) setDescriptionAm(data.descriptionAm);
+      }
+
+      if (!res.ok) {
+        throw new Error(data?.message || "Unable to auto-translate category");
+      }
+    } catch (err) {
+      setFormError(err instanceof Error ? err.message : "Auto-translate failed");
+    } finally {
+      setIsTranslating(false);
+    }
   };
 
   const handleImageUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -112,8 +155,15 @@ export default function CategoryManager() {
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    setIsSaving(true);
+    setFormError("");
     setMessage("");
+
+    if (!name.trim() || !nameAm.trim()) {
+      setFormError("Both English and Amharic category names are required. Use Auto-Translate or fill both fields.");
+      return;
+    }
+
+    setIsSaving(true);
 
     let finalImage = image.trim();
     const unsplashMatch = finalImage.match(/^https?:\/\/(?:www\.)?unsplash\.com\/photos\/(?:[\w-]+-)?([a-zA-Z0-9_-]+)/i);
@@ -123,7 +173,7 @@ export default function CategoryManager() {
 
     const payload = {
       name: name.trim(),
-      nameAm: nameAm.trim() || undefined,
+      nameAm: nameAm.trim(),
       image: finalImage || undefined,
       description: description.trim() || undefined,
       descriptionAm: descriptionAm.trim() || undefined,
@@ -146,7 +196,7 @@ export default function CategoryManager() {
       );
       closeForm();
     } catch (err: any) {
-      alert(err.message || "An error occurred.");
+      setFormError(err.message || "An error occurred.");
     } finally {
       setIsSaving(false);
     }
@@ -302,14 +352,35 @@ export default function CategoryManager() {
 
             <div className="flex-1 overflow-y-auto p-4 md:p-6">
               <form id="category-form" onSubmit={handleSubmit} className="space-y-5">
+                {formError && (
+                  <div className="p-3.5 rounded-xl bg-destructive/10 border border-destructive/30 text-destructive text-xs sm:text-sm font-medium">
+                    {formError}
+                  </div>
+                )}
+
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-border">
+                  <p className="text-[11px] text-muted-foreground">
+                    Both English and Amharic names are required.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={handleAutoTranslate}
+                    disabled={isTranslating}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-primary/10 border border-primary/25 text-primary text-xs font-bold hover:bg-primary hover:text-primary-foreground transition-colors disabled:opacity-50 cursor-pointer shrink-0"
+                  >
+                    {isTranslating ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Languages className="w-3.5 h-3.5" />}
+                    <span>{isTranslating ? "Translating..." : "Auto-Translate EN ↔ አማ"}</span>
+                  </button>
+                </div>
+
                 <div className="space-y-1.5">
                   <label className="text-xs font-semibold text-muted-foreground">Name (English) *</label>
                   <input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Main Course" className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground outline-none transition-all focus:border-primary" required />
                 </div>
                 
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-muted-foreground">Name (Amharic)</label>
-                  <input value={nameAm} onChange={(e) => setNameAm(e.target.value)} placeholder="e.g. ዋና ምግብ" className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground outline-none transition-all focus:border-primary font-amharic" />
+                  <label className="text-xs font-semibold text-muted-foreground">Name (Amharic) *</label>
+                  <input value={nameAm} onChange={(e) => setNameAm(e.target.value)} placeholder="e.g. ዋና ምግብ" className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground outline-none transition-all focus:border-primary font-amharic" required />
                 </div>
 
                 <div className="space-y-1.5">

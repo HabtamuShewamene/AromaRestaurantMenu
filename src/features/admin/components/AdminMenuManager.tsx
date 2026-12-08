@@ -55,11 +55,14 @@ export default function AdminMenuManager() {
 
   const saveItem = async (payload: {
     name: string;
+    nameAm?: string;
     price: number;
     description: string;
+    descriptionAm?: string;
     image: string;
     category?: string;
     categoryName?: string;
+    categoryNameAm?: string;
     isAvailable: boolean;
     recipe?: any[];
   }) => {

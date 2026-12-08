@@ -22,6 +22,7 @@ export async function PUT(request: NextRequest, context: RouteContext) {
       recipe, 
       category, 
       categoryName, 
+      categoryNameAm,
       categoryId: directCategoryId,
       id: _ignoredId,
       createdAt: _ignoredCreatedAt,
@@ -34,16 +35,31 @@ export async function PUT(request: NextRequest, context: RouteContext) {
       ...otherUpdates 
     } = updates;
 
+    if (otherUpdates.name !== undefined && !String(otherUpdates.name).trim()) {
+      return NextResponse.json({ message: "English item name cannot be empty" }, { status: 400 });
+    }
+    if (otherUpdates.nameAm !== undefined && !String(otherUpdates.nameAm).trim()) {
+      return NextResponse.json({ message: "Amharic item name cannot be empty" }, { status: 400 });
+    }
+
     // Resolve categoryId from any possible representation
     let categoryId = directCategoryId || (typeof category === "object" && category ? category.id : category);
 
     if (categoryName && !categoryId) {
+      const trimmedCatName = String(categoryName).trim();
+      const trimmedCatNameAm = typeof categoryNameAm === "string" ? categoryNameAm.trim() : "";
+      if (!trimmedCatName || !trimmedCatNameAm) {
+        return NextResponse.json(
+          { message: "Both English and Amharic category names are required" },
+          { status: 400 }
+        );
+      }
       const { slugify } = await import("@/shared/utils/slugify");
-      const slug = slugify(String(categoryName));
+      const slug = slugify(trimmedCatName);
       const cat = await prisma.category.upsert({
         where: { slug },
         update: {},
-        create: { name: categoryName, slug },
+        create: { name: trimmedCatName, nameAm: trimmedCatNameAm, slug },
       });
       categoryId = cat.id;
     }

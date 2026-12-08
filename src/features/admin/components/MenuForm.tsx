@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { CategoryRecord, MenuItemRecord, IngredientRecord, FoodIngredientRecord } from "@/shared/types/app";
-import { X, Upload, Plus, Trash2, CheckCircle2 } from "lucide-react";
+import { X, Upload, Plus, Trash2, CheckCircle2, Languages, Loader2 } from "lucide-react";
 import Image from "next/image";
 
 type MenuFormProps = {
@@ -20,6 +20,7 @@ type MenuFormProps = {
     image: string;
     category?: string;
     categoryName?: string;
+    categoryNameAm?: string;
     isAvailable: boolean;
     recipe?: FoodIngredientRecord[];
   }) => Promise<void>;
@@ -50,6 +51,7 @@ export default function MenuForm({
   const [image, setImage] = useState(initialValues?.image ?? "");
   const [category, setCategory] = useState(resolvedCategoryId);
   const [categoryName, setCategoryName] = useState("");
+  const [categoryNameAm, setCategoryNameAm] = useState("");
   const [isAvailable, setIsAvailable] = useState(initialValues?.isAvailable ?? true);
   
   // Recipe state
@@ -58,9 +60,80 @@ export default function MenuForm({
   const [ingQty, setIngQty] = useState("");
 
   const [isSaving, setIsSaving] = useState(false);
+  const [isTranslating, setIsTranslating] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
+
+  const handleAutoTranslate = async () => {
+    if (!name.trim() && !nameAm.trim() && !description.trim() && !descriptionAm.trim() && !categoryName.trim() && !categoryNameAm.trim()) {
+      setError("Enter at least one English or Amharic field to auto-translate.");
+      return;
+    }
+
+    setIsTranslating(true);
+    setError("");
+
+    try {
+      const requests: Promise<Response>[] = [
+        fetch("/api/admin/translate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            kind: "menu",
+            name,
+            nameAm,
+            description,
+            descriptionAm,
+          }),
+        }),
+      ];
+
+      const needsCategoryTranslation =
+        category === "" && Boolean((categoryName.trim() && !categoryNameAm.trim()) || (categoryNameAm.trim() && !categoryName.trim()));
+
+      if (needsCategoryTranslation) {
+        requests.push(
+          fetch("/api/admin/translate", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              kind: "category",
+              name: categoryName,
+              nameAm: categoryNameAm,
+            }),
+          })
+        );
+      }
+
+      const [menuRes, catRes] = await Promise.all(requests);
+      const menuData = await menuRes.json();
+
+      if (menuData) {
+        if (menuData.name) setName(menuData.name);
+        if (menuData.nameAm) setNameAm(menuData.nameAm);
+        if (menuData.description) setDescription(menuData.description);
+        if (menuData.descriptionAm) setDescriptionAm(menuData.descriptionAm);
+      }
+
+      if (!menuRes.ok) {
+        throw new Error(menuData?.message || "Unable to auto-translate menu item");
+      }
+
+      if (catRes) {
+        const catData = await catRes.json();
+        if (catData?.name) setCategoryName(catData.name);
+        if (catData?.nameAm) setCategoryNameAm(catData.nameAm);
+        if (!catRes.ok) {
+          throw new Error(catData?.message || "Unable to auto-translate category");
+        }
+      }
+    } catch (translateErr) {
+      setError(translateErr instanceof Error ? translateErr.message : "Auto-translate failed");
+    } finally {
+      setIsTranslating(false);
+    }
+  };
 
   const handleImageUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -119,9 +192,13 @@ export default function MenuForm({
     setSuccess(false);
 
     try {
-      if (!name.trim()) throw new Error("Item name is required.");
+      if (!name.trim() || !nameAm.trim()) {
+        throw new Error("Both English and Amharic item names are required. Use Auto-Translate or fill both fields.");
+      }
       if (Number(price) < 0) throw new Error("Price cannot be negative.");
-      if (!category && !categoryName) throw new Error("Category is required.");
+      if (!category && (!categoryName.trim() || !categoryNameAm.trim())) {
+        throw new Error("Please select an existing category or fill both English and Amharic names for the new category.");
+      }
 
       let finalImage = image.trim();
       const unsplashMatch = finalImage.match(/^https?:\/\/(?:www\.)?unsplash\.com\/photos\/(?:[\w-]+-)?([a-zA-Z0-9_-]+)/i);
@@ -131,13 +208,14 @@ export default function MenuForm({
 
       await onSubmit({
         name: name.trim(),
-        nameAm: nameAm.trim() || undefined,
+        nameAm: nameAm.trim(),
         price: Number(price),
         description: description.trim(),
         descriptionAm: descriptionAm.trim() || undefined,
         image: finalImage,
         category: category || undefined,
         categoryName: category ? undefined : categoryName.trim() || undefined,
+        categoryNameAm: category ? undefined : categoryNameAm.trim() || undefined,
         isAvailable,
         recipe,
       });
@@ -153,6 +231,7 @@ export default function MenuForm({
         setImage("");
         setCategory("");
         setCategoryName("");
+        setCategoryNameAm("");
         setIsAvailable(true);
         setRecipe([]);
         setTimeout(() => setSuccess(false), 3000);
@@ -205,9 +284,25 @@ export default function MenuForm({
 
         {/* ── Core Details ── */}
         <div className="space-y-5">
-          <h3 className="text-sm font-bold text-foreground uppercase tracking-wider border-b border-border pb-2">
-            Core Details
-          </h3>
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2">
+            <div>
+              <h3 className="text-sm font-bold text-foreground uppercase tracking-wider">
+                Core Details (English & Amharic)
+              </h3>
+              <p className="text-[11px] text-muted-foreground mt-0.5">
+                Both English and Amharic names are required. Type one side and auto-translate or enter both manually.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={handleAutoTranslate}
+              disabled={isTranslating}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-primary/10 border border-primary/25 text-primary text-xs font-bold hover:bg-primary hover:text-primary-foreground transition-colors disabled:opacity-50 cursor-pointer shrink-0"
+            >
+              {isTranslating ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Languages className="w-3.5 h-3.5" />}
+              <span>{isTranslating ? "Translating..." : "Auto-Translate EN ↔ አማ"}</span>
+            </button>
+          </div>
           
           <div className="grid gap-5 md:grid-cols-2">
             <div className="space-y-1.5">
@@ -222,12 +317,13 @@ export default function MenuForm({
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-muted-foreground">Item Name (Amharic)</label>
+              <label className="text-xs font-semibold text-muted-foreground">Item Name (Amharic) *</label>
               <input
                 value={nameAm}
                 onChange={(e) => setNameAm(e.target.value)}
                 placeholder="e.g. አቮካዶ ቶስት"
                 className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground outline-none transition-all focus:border-primary focus:ring-1 focus:ring-primary/50 font-amharic"
+                required
               />
             </div>
 
@@ -255,22 +351,37 @@ export default function MenuForm({
                 >
                   <option value="">Select or create new...</option>
                   {categories.map((c) => (
-                    <option key={c.id} value={c.id}>{c.name}</option>
+                    <option key={c.id} value={c.id}>
+                      {c.nameAm ? `${c.name} (${c.nameAm})` : c.name}
+                    </option>
                   ))}
                 </select>
               </div>
             </div>
 
             {category === "" && (
-              <div className="space-y-1.5 md:col-span-2">
-                <label className="text-xs font-semibold text-muted-foreground">New Category Name</label>
-                <input
-                  value={categoryName}
-                  onChange={(e) => setCategoryName(e.target.value)}
-                  placeholder="e.g. Breakfast"
-                  className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground outline-none transition-all focus:border-primary focus:ring-1 focus:ring-primary/50"
-                />
-              </div>
+              <>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold text-muted-foreground">New Category Name (English) *</label>
+                  <input
+                    value={categoryName}
+                    onChange={(e) => setCategoryName(e.target.value)}
+                    placeholder="e.g. Breakfast"
+                    className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground outline-none transition-all focus:border-primary focus:ring-1 focus:ring-primary/50"
+                    required
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold text-muted-foreground">New Category Name (Amharic) *</label>
+                  <input
+                    value={categoryNameAm}
+                    onChange={(e) => setCategoryNameAm(e.target.value)}
+                    placeholder="e.g. ቁርስ"
+                    className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground outline-none transition-all focus:border-primary focus:ring-1 focus:ring-primary/50 font-amharic"
+                    required
+                  />
+                </div>
+              </>
             )}
 
             <div className="space-y-1.5 md:col-span-2">
